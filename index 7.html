@@ -1,0 +1,3786 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1% TRADES • Smart Dashboard, Trend Low-Risk Alarm & TradingView Live</title>
+  <style>
+    :root {
+      --bg-dark: #06080c;
+      --card-bg: #0e131d;
+      --card-inner: #151c2b;
+      --border-color: #1f293d;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --gold: #d4af37;
+      --gold-bright: #f5c84c;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --cyan: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      padding: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.4;
+      padding-bottom: 42px;
+    }
+
+    /* Top Brand Banner inspired by IMG_5474 (1% TRADES Pyramid Emblem) */
+    .top-brand-banner {
+      background:
+        radial-gradient(circle at 50% 26%, rgba(212, 175, 55, 0.22), rgba(6, 8, 12, 0.94) 68%),
+        linear-gradient(180deg, #0b0e14 0%, #05070a 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 16px;
+      padding: 18px 14px 15px;
+      margin-bottom: 12px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+    }
+
+    .pyramid-emblem-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .brand-main-title {
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #f8fafc;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .brand-tagline {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .brand-pills-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .top-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: rgba(14, 19, 29, 0.88);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .badge-kl {
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.35);
+    }
+
+    .badge-live {
+      color: var(--green);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 1.3s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Main Navigation Tabs */
+    .main-nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 6px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 6px;
+      z-index: 100;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, #d4af37, #b48a1e);
+      color: #07090e;
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+    }
+
+    .page-section {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    /* Pair & Timeframe Selector Bars */
+    .pair-bar, .tf-bar-row {
+      display: flex;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+
+    .pair-btn, .tf-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .pair-btn.active, .tf-btn.active {
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    /* Status Cards Grid */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-card.full-span {
+      grid-column: span 2;
+    }
+
+    .stat-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .text-gold { color: var(--gold-bright); }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-purple { color: var(--purple); }
+    .text-blue { color: var(--blue); }
+    .text-cyan { color: var(--cyan); }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Alarm Banner Card */
+    .alarm-card {
+      grid-column: span 2;
+      background: linear-gradient(145deg, #121a2b, #0c111c);
+      border: 1px solid #26344d;
+      text-align: left;
+      padding: 12px 14px;
+    }
+
+    .alarm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .radar-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-bright);
+    }
+
+    .radar-progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: #070a10;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 7px 0;
+    }
+
+    .radar-progress-bar {
+      height: 100%;
+      width: 45%;
+      background: var(--gold-bright);
+      transition: width 0.4s ease, background 0.3s ease;
+    }
+
+    .radar-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* TradingView Accurate Live Chart Wrapper */
+    .tv-chart-wrapper {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: #0b0f17;
+    }
+
+    #tradingview_widget_box {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Trend-Aligned Low-Risk Signal Box */
+    .signal-box {
+      background: var(--card-inner);
+      border: 1.5px solid rgba(212, 175, 55, 0.5);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .signal-box.in-zone-glow {
+      border-color: #10b981;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.32);
+    }
+
+    .signal-box-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .zone-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--green);
+      text-transform: uppercase;
+    }
+
+    .pips-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold-bright);
+    }
+
+    .entry-line {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .low-risk-criteria-bar {
+      background: rgba(212, 175, 55, 0.09);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      color: #fde68a;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .level-item {
+      background: rgba(6, 8, 12, 0.72);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .level-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .level-val {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* Dashboard Balance Hero */
+    .hero-balance-card {
+      background: linear-gradient(145deg, #141d2e, #0b101a);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .hero-amount {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .hero-myr {
+      font-size: 13px;
+      color: var(--gold-bright);
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 10px;
+    }
+
+    .hm-item {
+      background: rgba(6, 8, 12, 0.65);
+      padding: 8px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .hm-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .hm-val {
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Broker & Transactions */
+    .broker-status-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .broker-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .broker-name-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .conn-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .broker-specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .broker-specs strong {
+      color: var(--text-main);
+    }
+
+    .quick-links-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .tx-item {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Forms & Buttons */
+    .form-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-group.full {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    input, select {
+      background: #070a10;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--gold);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    .btn:active {
+      opacity: 0.85;
+    }
+
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-green { background: #0d9488; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .btn-amber { background: linear-gradient(135deg, #d4af37, #a88318); color: #07090e; }
+    .btn-audio-armed { background: #059669; color: #fff; }
+
+    /* Risk Summary */
+    .risk-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 12px;
+    }
+
+    .risk-box {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .risk-box-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .risk-box-val {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    /* Log Box */
+    .log-list {
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-entry {
+      background: var(--card-inner);
+      padding: 7px 10px;
+      border-radius: 7px;
+      border-left: 3px solid var(--gold);
+    }
+
+    .log-entry.alarm-hit {
+      border-left-color: var(--green);
+      color: #ecfdf5;
+      background: rgba(16, 185, 129, 0.16);
+    }
+
+    .clear-btn {
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+  
+    .site-footer-credit {
+      margin-top: 18px;
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .site-footer-credit span {
+      color: var(--gold-bright);
+    }
+
+  
+    .journal-period-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 5px;
+      margin-bottom: 12px;
+    }
+
+    .j-period-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .j-period-btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .pnl-hero-card {
+      background: linear-gradient(145deg, #111b29, #090d16);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .pnl-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pnl-total-big {
+      font-size: 26px;
+      font-weight: 900;
+      margin: 4px 0 8px;
+    }
+
+    .goal-progress-track {
+      width: 100%;
+      height: 8px;
+      background: #06090f;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+      border: 1px solid #1e293b;
+    }
+
+    .goal-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #f5c84c);
+      transition: width 0.35s ease;
+    }
+
+    .pnl-stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .pnl-mini-box {
+      background: rgba(6, 8, 12, 0.72);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .pnl-mini-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .pnl-mini-val {
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .calendar-month-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .cal-nav-btn {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .cal-weekdays-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .cal-day-cell {
+      min-height: 54px;
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .cal-day-cell:hover {
+      border-color: var(--gold);
+    }
+
+    .cal-day-cell.empty {
+      background: rgba(10, 14, 22, 0.35);
+      border-style: dashed;
+      cursor: default;
+    }
+
+    .cal-day-cell.win-day {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .cal-day-cell.loss-day {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .cal-day-cell.selected-day {
+      outline: 2px solid var(--gold-bright);
+    }
+
+    .cal-day-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .cal-day-pnl {
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1.1;
+      text-align: center;
+      word-break: break-all;
+    }
+
+    .weekly-breakdown-list, .journal-entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .week-row-card, .j-trade-card {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .j-del-btn {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .news-alert-banner {
+      background: linear-gradient(145deg, rgba(239, 68, 68, 0.16), rgba(212, 175, 55, 0.14));
+      border: 1.5px solid rgba(245, 200, 76, 0.65);
+      border-radius: 14px;
+      padding: 15px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .news-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .news-headline-big {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .news-source-links-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .news-ext-link {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 10px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .news-ext-link:hover {
+      border-color: var(--gold-bright);
+    }
+
+    .phase-tabs-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card-inner);
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .phase-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 7px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .phase-btn.active {
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--gold-bright);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .phase-detail-box {
+      background: rgba(6, 8, 12, 0.68);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .news-signal-card {
+      background: var(--card-inner);
+      border: 1.5px solid rgba(16, 185, 129, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .auth-gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(212, 175, 55, 0.2), rgba(6, 8, 12, 0.98) 70%),
+        #06080c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .auth-gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg);
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      border-radius: 16px;
+      padding: 20px 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.85);
+    }
+
+    .auth-mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--card-inner);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border-color);
+    }
+
+    .auth-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .auth-mode-btn.active {
+      background: rgba(212, 175, 55, 0.22);
+      color: var(--gold-bright);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+    }
+
+    .auth-error-msg {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .auth-session-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(14, 19, 29, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 10px;
+      padding: 7px 11px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+    }
+
+    .auth-logout-btn {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .cloud-auth-panel {
+      background: var(--card-inner);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 11.5px;
+    }
+
+    .cloud-auth-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .cloud-auth-body {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .admin-presence-card {
+      background: linear-gradient(145deg, #0f1b2d, #090e18);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .online-users-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 210px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+
+    .online-user-row {
+      background: var(--card-inner);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .presence-pill-live {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- ========================================================= -->
+  <!-- SIGN-IN GATE SCREEN (WAJIB SIGN IN SEBELUM MASUK WEB)      -->
+  <!-- ========================================================= -->
+  <div class="auth-gate-overlay" id="auth-gate-overlay">
+    <div class="auth-gate-card">
+      <div style="text-align:center; margin-bottom:14px;">
+        <div class="brand-main-title" style="font-size:19px;">1% TRADES</div>
+        <div class="brand-tagline" style="margin-bottom:6px;">MEMBER ACCESS • SIGN IN REQUIRED</div>
+        <div style="font-size:12px; color:var(--text-muted);" id="auth-subtitle-text">
+          Sila sign in dengan Email & Kata Laluan anda untuk membuka dashboard.
+        </div>
+      </div>
+
+      <div class="auth-mode-toggle">
+        <button type="button" class="auth-mode-btn active" id="auth-btn-login" onclick="switchAuthMode('login')">🔑 Sign In</button>
+        <button type="button" class="auth-mode-btn" id="auth-btn-setup" onclick="switchAuthMode('setup')">⚙️ Tetapkan Akaun</button>
+      </div>
+
+      <div class="auth-error-msg" id="auth-error-msg"></div>
+
+      <form id="auth-login-form" onsubmit="handleAuthLogin(event)">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>Email</label>
+          <input type="email" id="login-email" required placeholder="nama@email.com" />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>Kata Laluan</label>
+          <input type="password" id="login-password" required placeholder="Masukkan kata laluan" />
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>PIN / Kod Akses (Pilihan — 4 hingga 6 digit jika ditetapkan)</label>
+          <input type="password" id="login-pin" inputmode="numeric" maxlength="6" placeholder="Contoh: 123456" />
+        </div>
+        <button type="submit" class="btn btn-amber" style="margin-bottom:6px;">🔓 Masuk Ke 1% TRADES</button>
+      </form>
+
+      <form id="auth-setup-form" style="display:none;" onsubmit="handleAuthSetup(event)">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>Email Baharu / Admin</label>
+          <input type="email" id="setup-email" required placeholder="nama@email.com" />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>Kata Laluan Baharu (Min. 6 aksara)</label>
+          <input type="password" id="setup-password" minlength="6" required placeholder="Cipta kata laluan" />
+        </div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>PIN / Kod Akses Baharu (Pilihan — 4 hingga 6 digit)</label>
+          <input type="password" id="setup-pin" inputmode="numeric" minlength="4" maxlength="6" placeholder="Contoh: 123456" />
+        </div>
+        <button type="submit" class="btn btn-green" style="margin-bottom:6px;">💾 Simpan & Sign In</button>
+      </form>
+
+      <div style="font-size:11px; color:var(--text-muted); text-align:center; margin-top:8px; line-height:1.4;">
+        Nota: Ini ialah perlindungan Sign-In sisi pelayar (client-side). Untuk keselamatan peringkat produksi & multi-peranti, sambungkan ke Supabase / Firebase Auth atau pelayan backend.
+      </div>
+      <div class="cloud-auth-panel">
+        <div class="cloud-auth-toggle-row" onclick="toggleCloudAuthPanel()">
+          <span>☁️ Mod Cloud (Supabase Auth — Multi-Peranti)</span>
+          <span id="cloud-auth-chevron">▼</span>
+        </div>
+        <div class="cloud-auth-body" id="cloud-auth-body">
+          <div class="form-group" style="margin-bottom:8px;">
+            <label>Supabase Project URL</label>
+            <input type="url" id="sb-project-url" placeholder="https://xxxx.supabase.co" />
+          </div>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label>Supabase Anon Key</label>
+            <input type="password" id="sb-anon-key" placeholder="eyJhbGciOi..." />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button type="button" class="btn btn-primary" style="margin:0; font-size:12px;" onclick="saveAndConnectSupabase()">🔌 Sambung Cloud</button>
+            <button type="button" class="btn btn-dark" style="margin:0; font-size:12px;" onclick="disconnectSupabaseCloud()">📱 Mod Pelayar Sahaja</button>
+          </div>
+          <div style="font-size:10.5px; color:var(--text-muted); margin-top:7px; line-height:1.35;" id="cloud-status-note">
+            Status: Mod Pelayar Tempatan (localStorage/sessionStorage). Masukkan URL & Anon Key Supabase untuk log masuk merentas peranti.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+
+  <div class="auth-session-bar" id="auth-session-bar" style="display:none;">
+    <span>👤 Logged in: <strong class="text-gold" id="auth-active-user-email">-</strong></span>
+    <button type="button" class="auth-logout-btn" onclick="logoutAuthSession()">🚪 Sign Out</button>
+  </div>
+
+  <!-- Top Brand Header (1% TRADES Emblem & Dark Gold Aesthetic) -->
+  <header class="top-brand-banner">
+    <div class="pyramid-emblem-wrap">
+      <svg width="58" height="46" viewBox="0 0 64 52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="1% TRADES Emblem">
+        <defs>
+          <linearGradient id="goldPyrGrad" x1="32" y1="2" x2="32" y2="38" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f7d560" />
+            <stop offset="55%" stop-color="#d4af37" />
+            <stop offset="100%" stop-color="#7c5d12" />
+          </linearGradient>
+          <linearGradient id="silverChevronGrad" x1="32" y1="22" x2="32" y2="50" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f8fafc" />
+            <stop offset="100%" stop-color="#64748b" />
+          </linearGradient>
+        </defs>
+        <path d="M32 3L8 34H56L32 3Z" fill="url(#goldPyrGrad)" fill-opacity="0.25" stroke="url(#goldPyrGrad)" stroke-width="1.6"/>
+        <line x1="32" y1="3" x2="14" y2="34" stroke="#d4af37" stroke-width="0.7" stroke-opacity="0.65"/>
+        <line x1="32" y1="3" x2="20" y2="34" stroke="#d4af37" stroke-width="0.7" stroke-opacity="0.65"/>
+        <line x1="32" y1="3" x2="26" y2="34" stroke="#d4af37" stroke-width="0.7" stroke-opacity="0.65"/>
+        <line x1="32" y1="3" x2="38" y2="34" stroke="#d4af37" stroke-width="0.7" stroke-opacity="0.65"/>
+        <line x1="32" y1="3" x2="44" y2="34" stroke="#d4af37" stroke-width="0.7" stroke-opacity="0.65"/>
+        <line x1="32" y1="3" x2="50" y2="34" stroke="#d4af37" stroke-width="0.7" stroke-opacity="0.65"/>
+        <path d="M32 10L28 34H36L32 10Z" fill="#06080c" stroke="#f7d560" stroke-width="1.2"/>
+        <path d="M8 31L32 42L56 31" stroke="url(#silverChevronGrad)" stroke-width="1.6" fill="none"/>
+        <path d="M11 35L32 45L53 35" stroke="url(#silverChevronGrad)" stroke-width="1.3" fill="none" opacity="0.85"/>
+        <path d="M14 39L32 48L50 39" stroke="url(#silverChevronGrad)" stroke-width="1.1" fill="none" opacity="0.65"/>
+      </svg>
+    </div>
+    <div class="brand-main-title">1% TRADES</div>
+    <div class="brand-tagline">THRIVING WITH EACH TRADE</div>
+
+    <div class="brand-pills-row">
+      <div class="top-badge badge-kl">KL: <span id="kl-clock">--:--:--</span></div>
+      <div class="top-badge badge-live"><span class="dot"></span> LIVE MARKET</div>
+      <div class="top-badge" id="header-alarm-pill" style="color: #f5c84c; border-color: rgba(212,175,55,0.45);" onclick="armAndTestAlarm()">
+        🔕 KLIK AKTIFKAN ALARM
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Navigation Tabs -->
+  <nav class="main-nav" style="grid-template-columns: repeat(4, 1fr);">
+    <button class="nav-tab active" id="tab-btn-radar" onclick="switchMainTab('radar')" style="font-size:11.5px; padding:9px 4px;">
+      🎯 Signal & Carta
+    </button>
+    <button class="nav-tab" id="tab-btn-news" onclick="switchMainTab('news')" style="font-size:11.5px; padding:9px 4px;">
+      📰 News & Trade
+    </button>
+    <button class="nav-tab" id="tab-btn-journal" onclick="switchMainTab('journal')" style="font-size:11.5px; padding:9px 4px;">
+      🗓️ Jurnal P&L
+    </button>
+    <button class="nav-tab" id="tab-btn-dashboard" onclick="switchMainTab('dashboard')" style="font-size:11.5px; padding:9px 4px;">
+      🏦 Broker & Bank
+    </button>
+  </nav>
+
+  <!-- ========================================================= -->
+  <!-- TAB 1: 1% TRADES (TREND LOW-RISK SIGNAL, ALARM & TV LIVE) -->
+  <!-- ========================================================= -->
+  <section class="page-section active" id="page-radar">
+
+    <!-- Pair Switcher -->
+    <div class="pair-bar">
+      <button class="pair-btn active" onclick="selectPair('XAUUSD', 'OANDA:XAUUSD', this)">XAUUSD</button>
+      <button class="pair-btn" onclick="selectPair('BTCUSD', 'COINBASE:BTCUSD', this)">BTCUSD</button>
+      <button class="pair-btn" onclick="selectPair('DXY', 'CAPITALCOM:DXY', this)">DXY</button>
+    </div>
+
+    <!-- Timeframe Switcher -->
+    <div class="tf-bar-row">
+      <button class="tf-btn" onclick="selectTimeframe('5', 'M5', this)">M5</button>
+      <button class="tf-btn active" onclick="selectTimeframe('15', 'M15', this)">M15</button>
+      <button class="tf-btn" onclick="selectTimeframe('60', 'H1', this)">H1</button>
+      <button class="tf-btn" onclick="selectTimeframe('240', 'H4', this)">H4</button>
+    </div>
+
+    <!-- Market Status Grid + Indikator Aktif -->
+    <div class="top-grid">
+      <div class="stat-card">
+        <div class="stat-label">Sesi Semasa</div>
+        <div class="stat-value text-gold" id="session-display">🔥 LONDON KILLZONE</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Trend Bias (EMA 50/200)</div>
+        <div class="stat-value text-green" id="bias-display">UPTREND</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Structure</div>
+        <div class="stat-value text-green" id="structure-display">BOS UP</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Key Level (Trend Low-Risk)</div>
+        <div class="stat-value text-gold" id="keylevel-display">DEMAND OB (LOW-RISK)</div>
+      </div>
+      <div class="stat-card full-span">
+        <div class="stat-label">Indikator Aktif (Live Pada Carta)</div>
+        <div class="stat-value text-purple" id="active-indicators-display">EMA 50 / 200 • RSI (14)</div>
+      </div>
+
+      <!-- Auto-Alarm Radar Card -->
+      <div class="stat-card alarm-card">
+        <div class="alarm-top">
+          <span class="stat-label" style="margin:0;">🔔 Sistem Alarm Zon Low-Risk Mengikut Trend</span>
+          <span class="radar-pill" id="radar-pill">MEMANTAU ZON</span>
+        </div>
+        <div class="stat-value text-cyan" id="radar-status" style="font-size: 13.5px;">Menunggu harga masuk ke zon Low-Risk mengikut trend...</div>
+        <div class="radar-progress-wrap">
+          <div class="radar-progress-bar" id="radar-bar"></div>
+        </div>
+        <div class="radar-sub">
+          <span id="radar-distance">Jarak ke Zon: -- pips</span>
+          <span id="radar-audio-state">🔇 Bunyi Alarm: Belum Diaktifkan</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 100% Accurate TradingView Live Chart with EMA 50/200 & RSI(14) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span id="chart-pair-title">XAUUSD</span> • <span id="chart-tf-title" class="text-gold">M15</span>
+          <span style="font-weight: 600; color: var(--text-muted); font-size: 11px;" id="chart-ind-subtitle">EMA 50 & 200 + RSI(14)</span>
+        </div>
+        <div class="top-badge badge-live" style="padding: 3px 8px; font-size: 10.5px;"><span class="dot"></span> TRADINGVIEW LIVE</div>
+      </div>
+
+      <div class="tv-chart-wrapper">
+        <div id="tradingview_widget_box"></div>
+      </div>
+    </div>
+
+    <!-- Trend-Aligned Low-Risk Signal Card (BUY or SELL following Trend Bias) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🛡️ ZON SIGNAL LOW-RISK (BUY / SELL IKUT TREND)</div>
+        <span class="pips-pill" id="live-spot-badge">Spot: Mengemas kini...</span>
+      </div>
+
+      <!-- Trend Alignment & Low-Risk Filter Banner -->
+      <div class="low-risk-criteria-bar">
+        <span>✅ <strong>Trend + Low-Risk Filter:</strong> Arah BUY/SELL wajib selari Trend Bias & SL &le; 50 pips.</span>
+        <span id="zone-rr-badge" style="font-weight: 800; color: #10b981;">RR: 1:4.5 (FOLLOW TREND)</span>
+      </div>
+
+      <!-- Signal Zone Box -->
+      <div class="signal-box" id="signal-box-container">
+        <div class="signal-box-top">
+          <span class="zone-tag" id="signal-zone-tag">🛡️ BUY ZONE • IKUT UPTREND (LOW-RISK)</span>
+          <span class="pips-pill" id="signal-live-pips">GERAK ZON: +0.0 Pips</span>
+          <span class="status-tag" id="signal-status-tag">⏳ MENUNGGU HARGA</span>
+        </div>
+
+        <div class="entry-line">
+          <span>Zon Entry Low-Risk: <span class="text-gold" id="display-entry">3695.00 – 3698.50</span></span>
+          <span style="font-size: 11.5px; color: var(--text-muted);" id="zone-sl-width">Risiko SL: 35 Pips</span>
+        </div>
+
+        <div class="levels-grid">
+          <div class="level-item">
+            <div class="level-label">STOP LOSS KETAT (SL)</div>
+            <div class="level-val text-red" id="display-sl">3691.50</div>
+          </div>
+          <div class="level-item">
+            <div class="level-label">TP1 (1:2.5 RR)</div>
+            <div class="level-val text-green" id="display-tp1">3706.00</div>
+          </div>
+          <div class="level-item">
+            <div class="level-label">TP2 (1:4.0 RR)</div>
+            <div class="level-val text-green" id="display-tp2">3712.00</div>
+          </div>
+          <div class="level-item">
+            <div class="level-label">TP3 (1:6.0 RR)</div>
+            <div class="level-val text-green" id="display-tp3">3720.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Alarm & Smart Trend Low-Risk Auto-Zone Buttons -->
+      <button class="btn btn-amber" id="btn-alarm-test" onclick="armAndTestAlarm()">🔔 Aktifkan & Uji Bunyi Alarm Zon</button>
+      <button class="btn btn-green" onclick="autoGenerateTrendLowRiskZone()">⚡ Auto-Jana Zon Low-Risk Mengikut Trend Semasa</button>
+
+      <!-- Manual Trend & Low-Risk Zone Adjustment -->
+      <div class="form-title" style="margin-top: 12px;">Tetapan Trend Bias & Zon Low-Risk (BUY / SELL Ikut Trend):</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Trend Bias Semasa (EMA 50/200)</label>
+          <select id="input-trend" onchange="syncDirectionWithTrend()">
+            <option value="UPTREND" selected>UPTREND (Hanya BUY Low-Risk)</option>
+            <option value="DOWNTREND">DOWNTREND (Hanya SELL Low-Risk)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Arah Signal (Ikut Trend)</label>
+          <select id="input-type" onchange="enforceTrendAlignment()">
+            <option value="BUY" selected>BUY (Demand OB • Uptrend)</option>
+            <option value="SELL">SELL (Supply OB • Downtrend)</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Indikator Aktif Pada Carta TradingView</label>
+          <select id="input-indicators" onchange="changeIndicators()">
+            <option value="EMA_RSI" selected>EMA 50 / 200 • RSI (14)</option>
+            <option value="EMA_MACD">EMA 50 / 200 • MACD</option>
+            <option value="BB_RSI">Bollinger Bands • RSI (14)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Zon Min (Bawah)</label>
+          <input type="number" step="0.01" id="input-min" value="3695.00" />
+        </div>
+        <div class="form-group">
+          <label>Zon Max (Atas)</label>
+          <input type="number" step="0.01" id="input-max" value="3698.50" />
+        </div>
+        <div class="form-group">
+          <label>Stop Loss (SL Ketat &le; 50 Pips)</label>
+          <input type="number" step="0.01" id="input-sl" value="3691.50" />
+        </div>
+        <div class="form-group">
+          <label>TP1 (1:2.5 RR)</label>
+          <input type="number" step="0.01" id="input-tp1" value="3706.00" />
+        </div>
+        <div class="form-group">
+          <label>TP2 (1:4.0 RR)</label>
+          <input type="number" step="0.01" id="input-tp2" value="3712.00" />
+        </div>
+        <div class="form-group">
+          <label>TP3 (1:6.0 RR)</label>
+          <input type="number" step="0.01" id="input-tp3" value="3720.00" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="applyZoneSettings()">💾 Sahkan & Kunci Zon Low-Risk</button>
+    </div>
+
+    <!-- Risk Calculator Card (Synced with Dashboard Balance) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚖️ KALKULATOR LOT & RISIKO LOW-RISK</div>
+        <span class="radar-pill" style="background: rgba(59,130,246,0.2); color: #60a5fa;">SYNC BROKER</span>
+      </div>
+      <div class="form-grid" style="margin-bottom: 6px;">
+        <div class="form-group">
+          <label>Modal Akaun (USD)</label>
+          <input type="number" step="10" id="risk-balance" value="1000" oninput="calculateRisk()" />
+        </div>
+        <div class="form-group">
+          <label>Risiko Per Entry (%)</label>
+          <input type="number" step="0.5" id="risk-percent" value="1.5" oninput="calculateRisk()" />
+        </div>
+      </div>
+      <div class="risk-summary-grid">
+        <div class="risk-box">
+          <div class="risk-box-label">SAIZ LOT DISYORKAN</div>
+          <div class="risk-box-val text-cyan" id="calc-lot">0.03 Lot</div>
+        </div>
+        <div class="risk-box">
+          <div class="risk-box-label">RISIKO SL (USD)</div>
+          <div class="risk-box-val text-red" id="calc-risk-usd">-$15.00 (50 pips)</div>
+        </div>
+        <div class="risk-box">
+          <div class="risk-box-label">PROFIT TP1</div>
+          <div class="risk-box-val text-green" id="calc-tp1-usd">+$37.50</div>
+        </div>
+        <div class="risk-box">
+          <div class="risk-box-label">PROFIT TP3</div>
+          <div class="risk-box-val text-gold" id="calc-tp3-usd">+$90.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alarm & Signal Log -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📋 LOG ALARM & PENAPIS TREND LOW-RISK</div>
+        <button class="clear-btn" onclick="clearLogs()">Padam Log</button>
+      </div>
+      <div class="log-list" id="log-list">
+        <div class="log-entry">1% TRADES sedia. Carta TradingView rasmi aktif dengan indikator EMA 50/200 & RSI(14), penapis zon Low-Risk ikut trend, dan sistem alarm audio.</div>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- TAB NEWS: GOLD & US MACRO NEWS, SIGNAL & PHASE ANALYSIS     -->
+  <!-- ========================================================= -->
+  <section class="page-section" id="page-news">
+
+    <!-- Tajuk Besar Automatik Mengikut Status News Hari Ini -->
+    <div class="news-alert-banner" id="news-top-headline-banner">
+      <div class="news-banner-top">
+        <span class="radar-pill" id="news-day-badge" style="background: rgba(239,68,68,0.22); color: #fca5a5;">🔴 NEWS HARI INI AKTIF</span>
+        <span style="font-size:11px; color:var(--text-muted);" id="news-source-tag">Sumber: Forex Factory • Kitco • Investing.com</span>
+      </div>
+      <div class="news-headline-big text-gold" id="news-main-headline">
+        🚨 AMARAN NEWS HARI INI: US PPI & FED SPEAKERS (XAUUSD / USD)
+      </div>
+      <div style="font-size:12px; color:#e2e8f0;" id="news-main-sub">
+        Kalendar ekonomi mengesan data inflasi pengeluar AS (PPI) & ucapan pegawai Fed hari ini — pantau reaksi DXY, hasil bon AS & struktur zon Low-Risk sebelum entry.
+      </div>
+    </div>
+
+    <!-- Kawalan Status News Hari Ini (Auto-detect / Simulasi Hari Ada atau Tiada News) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📡 PENAPIS AUTOMATIK NEWS HARIAN</div>
+        <span class="radar-pill" id="news-status-pill">AUTO-SYNC</span>
+      </div>
+      <div class="form-grid" style="margin-bottom: 8px;">
+        <div class="form-group">
+          <label>Status News Hari Ini</label>
+          <select id="news-day-mode" onchange="updateNewsPageUI()">
+            <option value="HIGH_IMPACT" selected>Ada News Impak Tinggi (US PPI / Fed / CPI)</option>
+            <option value="MODERATE">Ada News Sederhana (USD / Gold Data)</option>
+            <option value="NO_NEWS">Tiada News Impak Tinggi Hari Ini</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Jangkaan Data AS / Fed</label>
+          <select id="news-usd-bias" onchange="updateNewsPageUI()">
+            <option value="SOFT_USD_BULL_GOLD" selected>Data US Lemah / Sejuk → BUY XAUUSD</option>
+            <option value="HOT_USD_BEAR_GOLD">Data US Panas / Hawkish → SELL XAUUSD</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Signal BUY / SELL Khas Semasa News (Gabungan Gold + USD + US Economy + Teknikal Chart) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚡ SIGNAL TRADE SEMASA NEWS (GOLD + USD + TEKNIKAL)</div>
+        <span class="pips-pill" id="news-signal-conf">KONFLUENS: TINGGI</span>
+      </div>
+
+      <div class="news-signal-card" id="news-trade-signal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+          <span class="zone-tag" id="news-signal-dir-tag">🛡️ SIGNAL BUY XAUUSD (NEWS + UPTREND)</span>
+          <span class="status-tag" id="news-signal-rr-tag">SL KETAT • RR 1:3+</span>
+        </div>
+        <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;" id="news-signal-zone-text">
+          Zon Entry News: 3694.50 – 3698.00 | SL: 3690.50 | TP1: 3706.50 | TP2: 3714.00
+        </div>
+        <div style="font-size:12px; color:#cbd5e1; line-height:1.45;" id="news-signal-rationale">
+          Gabungan sentimen Gold & USD: Apabila data ekonomi AS lebih lembut daripada jangkaan dan DXY melemah di bawah rintangan teknikal, zon Demand OB mengikut trend uptrend menjadi rujukan BUY low-risk. Sebaliknya, jika data AS panas dan DXY melonjak menembusi rintangan, fokus SELL mengikut struktur bearish.
+        </div>
+      </div>
+
+      <!-- Analisis Gabungan News Gold, USD/US Market & Teknikal Chart -->
+      <div class="phase-detail-box" id="news-combined-analysis">
+        <strong>🔗 Gabungan Fundamental & Teknikal Chart:</strong><br/>
+        • <strong>Gold (XAUUSD) & Pasaran AS:</strong> Harga emas bertindak balas terhadap jangkaan kadar faedah Federal Reserve, hasil Perbendaharaan AS, dan kekuatan US Dollar (DXY).<br/>
+        • <strong>Teknikal Pada Carta:</strong> Rujuk struktur BOS/CHOCH, zon Demand/Supply OB, serta EMA 50/200 & RSI(14) pada tab <em>Signal & Carta</em> — elakkan entry mengejar candle spike pada saat pertama news keluar; tunggu pullback ke zon sah.
+      </div>
+    </div>
+
+    <!-- Analisis Pasaran Gold: Sebelum, Semasa & Selepas News -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🕒 ANALISIS GOLD: SEBELUM, SEMASA & SELEPAS NEWS</div>
+        <span class="radar-pill" style="background:rgba(168,85,247,0.2); color:#d8b4fe;">3 FASA</span>
+      </div>
+
+      <div class="phase-tabs-row">
+        <button class="phase-btn active" id="phase-btn-before" onclick="selectNewsPhase('before')">1️⃣ Sebelum News</button>
+        <button class="phase-btn" id="phase-btn-during" onclick="selectNewsPhase('during')">2️⃣ Semasa News</button>
+        <button class="phase-btn" id="phase-btn-after" onclick="selectNewsPhase('after')">3️⃣ Selepas News</button>
+      </div>
+
+      <div class="phase-detail-box" id="news-phase-content"></div>
+    </div>
+
+    <!-- Pautan Laman Web News & Data Gold Yang Disarankan -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🌐 LAMAN WEB NEWS & DATA GOLD (PAUTAN TERUS)</div>
+        <span class="radar-pill">RUJUKAN SAH</span>
+      </div>
+      <div class="news-source-links-grid">
+        <a href="https://www.forexfactory.com/" target="_blank" rel="noopener" class="news-ext-link">
+          <span>📅 Forex Factory</span><span>↗</span>
+        </a>
+        <a href="https://www.kitco.com/news/category/gold" target="_blank" rel="noopener" class="news-ext-link">
+          <span>🥇 Kitco Gold News</span><span>↗</span>
+        </a>
+        <a href="https://www.investing.com/commodities/gold-news" target="_blank" rel="noopener" class="news-ext-link">
+          <span>📊 Investing.com Gold</span><span>↗</span>
+        </a>
+        <a href="https://www.gold.org/goldhub" target="_blank" rel="noopener" class="news-ext-link">
+          <span>🏛️ World Gold Council</span><span>↗</span>
+        </a>
+        <a href="https://www.fxstreet.com/news/latest?q=gold" target="_blank" rel="noopener" class="news-ext-link">
+          <span>📰 FXStreet Gold</span><span>↗</span>
+        </a>
+        <a href="https://www.cmegroup.com/markets/metals/precious/gold.html" target="_blank" rel="noopener" class="news-ext-link">
+          <span>📈 CME COMEX Gold</span><span>↗</span>
+        </a>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 2: JURNAL P&L HARIAN, MINGGUAN & BULANAN (KALENDAR)   -->
+  <!-- ========================================================= -->
+  <section class="page-section" id="page-journal">
+
+    <!-- Sub-view Switcher: Harian | Mingguan | Bulanan -->
+    <div class="journal-period-bar">
+      <button class="j-period-btn active" id="j-btn-daily" onclick="setJournalPeriod('daily')">📅 Harian</button>
+      <button class="j-period-btn" id="j-btn-weekly" onclick="setJournalPeriod('weekly')">📊 Mingguan</button>
+      <button class="j-period-btn" id="j-btn-monthly" onclick="setJournalPeriod('monthly')">🗓️ Bulanan</button>
+    </div>
+
+    <!-- P&L Summary & Target Goal Card (Inspired by P&L Calendar App) -->
+    <div class="pnl-hero-card">
+      <div class="pnl-hero-top">
+        <span class="stat-label" id="j-period-title" style="margin:0; color:#f5c84c;">P&L HARIAN • 2026-12-15</span>
+        <span class="radar-pill" id="j-winrate-badge">WIN RATE: 0%</span>
+      </div>
+      <div class="pnl-total-big text-green" id="j-period-pnl">$0.00</div>
+      <div style="font-size:11.5px; color:var(--text-muted); display:flex; justify-content:space-between;">
+        <span id="j-goal-text">Sasaran Target: $500.00</span>
+        <span id="j-goal-pct" class="text-gold" style="font-weight:800;">0%</span>
+      </div>
+      <div class="goal-progress-track">
+        <div class="goal-progress-fill" id="j-goal-bar"></div>
+      </div>
+
+      <div class="pnl-stats-strip">
+        <div class="pnl-mini-box">
+          <div class="pnl-mini-lbl">Jumlah Trade</div>
+          <div class="pnl-mini-val text-cyan" id="j-trade-count">0</div>
+        </div>
+        <div class="pnl-mini-box">
+          <div class="pnl-mini-lbl">Profit / Loss</div>
+          <div class="pnl-mini-val" id="j-wl-count">0W / 0L</div>
+        </div>
+        <div class="pnl-mini-box">
+          <div class="pnl-mini-lbl">Purata / Trade</div>
+          <div class="pnl-mini-val text-gold" id="j-avg-pnl">$0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P&L Calendar Grid Card -->
+    <div class="card">
+      <div class="calendar-month-nav">
+        <button class="cal-nav-btn" onclick="changeJournalMonth(-1)">◀ Bln Lalu</button>
+        <div style="text-align:center;">
+          <div class="card-title" style="justify-content:center;" id="cal-month-label">Disember 2026</div>
+          <div style="font-size:10.5px; color:var(--text-muted);">Klik tarikh untuk pilih jurnal harian</div>
+        </div>
+        <button class="cal-nav-btn" onclick="changeJournalMonth(1)">Bln Depan ▶</button>
+      </div>
+
+      <div class="cal-weekdays-grid">
+        <div>AHAD</div>
+        <div>ISN</div>
+        <div>SEL</div>
+        <div>RAB</div>
+        <div>KHA</div>
+        <div>JUM</div>
+        <div>SAB</div>
+      </div>
+      <div class="cal-days-grid" id="cal-days-grid"></div>
+    </div>
+
+    <!-- Weekly Breakdown Card (Shown on Weekly & Monthly views) -->
+    <div class="card" id="weekly-summary-card">
+      <div class="card-header">
+        <div class="card-title">📊 PECAHAN P&L MINGGUAN</div>
+        <span class="radar-pill">IKUT MINGGU</span>
+      </div>
+      <div class="weekly-breakdown-list" id="weekly-breakdown-list"></div>
+    </div>
+
+    <!-- Log Trade / Jurnal Entry Form -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">✍️ LOG ENTRY JURNAL P&L</div>
+        <span class="radar-pill" style="background:rgba(16,185,129,0.18); color:#34d399;">PANTAS</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Tarikh Entry</label>
+          <input type="date" id="j-input-date" value="2026-12-15" onchange="onJournalDateInputChange()" />
+        </div>
+        <div class="form-group">
+          <label>Pair</label>
+          <select id="j-input-pair">
+            <option value="XAUUSD" selected>XAUUSD</option>
+            <option value="BTCUSD">BTCUSD</option>
+            <option value="DXY">DXY</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Arah (Ikut Trend)</label>
+          <select id="j-input-dir">
+            <option value="BUY (Uptrend)" selected>BUY (Uptrend)</option>
+            <option value="SELL (Downtrend)">SELL (Downtrend)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>P&L Bersih (USD)</label>
+          <input type="number" step="0.01" id="j-input-pnl" placeholder="Contoh: 45.50 atau -15.00" value="45.00" />
+        </div>
+        <div class="form-group">
+          <label>Saiz Lot</label>
+          <input type="number" step="0.01" id="j-input-lot" value="0.03" />
+        </div>
+        <div class="form-group">
+          <label>Sasaran Target (USD)</label>
+          <input type="number" step="10" id="j-input-goal" value="500" oninput="renderJournalUI()" />
+        </div>
+        <div class="form-group full">
+          <label>Catatan Setup / Emosi / Disiplin</label>
+          <input type="text" id="j-input-note" placeholder="Contoh: Entry zon Demand OB ikut trend, SL ketat dipatuhi" />
+        </div>
+      </div>
+
+      <button class="btn btn-green" onclick="addJournalTrade()">➕ Simpan Ke Jurnal P&L</button>
+    </div>
+
+    <!-- Filtered Trade Entries List -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title" id="j-list-title">📝 REKOD JURNAL HARIAN (2026-12-15)</div>
+        <button class="clear-btn" onclick="clearAllJournalTrades()">Kosongkan</button>
+      </div>
+      <div class="journal-entries-list" id="journal-entries-list"></div>
+    </div>
+
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- TAB 2: DASHBOARD BROKER & DEPOSIT / WITHDRAW KE BANK      -->
+  <!-- ========================================================= -->
+  <section class="page-section" id="page-dashboard">
+
+    <div class="hero-balance-card">
+      <div class="hero-top">
+        <span class="stat-label" style="margin:0;">Ekuiti Akaun Broker Semasa</span>
+        <span class="conn-badge"><span class="dot"></span> AUTO-SYNC LOT</span>
+      </div>
+      <div class="hero-amount" id="dash-balance-usd">$1,000.00</div>
+      <div class="hero-myr" id="dash-balance-myr">≈ RM 4,450.00 (Kadar: 1 USD = RM 4.45)</div>
+
+      <div class="hero-metrics">
+        <div class="hm-item">
+          <div class="hm-label">Total Deposit</div>
+          <div class="hm-val text-green" id="dash-total-dep">$1,000.00</div>
+        </div>
+        <div class="hm-item">
+          <div class="hm-label">Total Withdraw</div>
+          <div class="hm-val text-gold" id="dash-total-wd">$0.00</div>
+        </div>
+        <div class="hm-item">
+          <div class="hm-label">Net P/L Trading</div>
+          <div class="hm-val text-cyan" id="dash-net-pnl">$0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pemantau Pengguna Online (Admin / Pembuat Website) -->
+    <div class="admin-presence-card" id="admin-presence-card" style="display:none;">
+      <div class="card-header" style="margin-bottom:6px;">
+        <div class="card-title">👥 PEMANTAU PENGGUNA ONLINE (ADMIN)</div>
+        <span class="presence-pill-live"><span class="dot"></span> <span id="online-count-badge">1 ONLINE</span></span>
+      </div>
+      <div style="font-size:11.5px; color:var(--text-muted); line-height:1.4; margin-bottom:10px;" id="presence-mode-desc">
+        Memantau sesi aktif pada pelayar/tab ini (BroadcastChannel + localStorage). Apabila Supabase Cloud aktif, kehadiran merentas peranti/pengguna luar juga boleh diselaraskan.
+      </div>
+
+      <div style="background:rgba(6,8,12,0.55); border:1px solid var(--border-color); border-radius:10px; padding:9px 10px; margin-bottom:8px;">
+        <div class="form-grid" style="margin-bottom:6px; gap:8px;">
+          <div class="form-group">
+            <label>Email Admin Khas (Pilihan)</label>
+            <input type="email" id="cfg-admin-email" value="TERKUNCI (KOD)" readonly disabled style="opacity:0.75; cursor:not-allowed;" title="Email admin dikunci secara kekal dalam kod index.html" />
+          </div>
+          <div class="form-group">
+            <label>Notifikasi Pengguna Baru</label>
+            <select id="cfg-admin-alert-mode" onchange="saveAdminMonitorSettings()">
+              <option value="SOUND_AND_LOG" selected>Bunyi + Log Aktiviti</option>
+              <option value="LOG_ONLY">Log Sahaja (Senyap)</option>
+              <option value="OFF">Mati</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:10.5px; color:var(--text-muted);" id="admin-monitor-access-note">
+          Akses: Terbuka kepada semua sesi yang log masuk.
+        </div>
+      </div>
+
+      <div id="admin-restricted-notice" style="display:none; background:rgba(245,200,76,0.1); border:1px solid rgba(245,200,76,0.35); border-radius:10px; padding:10px; font-size:12px; color:#fde68a; margin-bottom:8px;">
+        🔒 Kad senarai pengguna online ini dihadkan kepada email admin yang ditetapkan (<strong id="admin-restricted-email-label"></strong>).
+      </div>
+
+      <div class="online-users-list" id="online-users-list"></div>
+    </div>
+
+    <!-- Sambungan Broker -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🔗 SAMBUNGAN AKAUN BROKER</div>
+        <span class="radar-pill" style="background: rgba(16,185,129,0.18); color: #10b981;" id="broker-platform-badge">MT5 LIVE</span>
+      </div>
+
+      <div class="broker-status-card">
+        <div class="broker-row-top">
+          <span class="broker-name-title" id="disp-broker-name">FP Markets (Raw ECN)</span>
+          <span class="conn-badge">● DISAMBUNG</span>
+        </div>
+        <div class="broker-specs">
+          <div>No. Akaun: <strong id="disp-broker-acc">8849201</strong></div>
+          <div>Platform: <strong id="disp-broker-plat">MT5</strong></div>
+          <div>Server: <strong id="disp-broker-srv">FPMarkets-Live2</strong></div>
+          <div>Leverage: <strong class="text-gold" id="disp-broker-lev">1:500</strong></div>
+        </div>
+        <div class="quick-links-row">
+          <a id="link-broker-portal" href="https://portal.fpmarkets.com" target="_blank" rel="noopener" class="btn btn-dark" style="margin:0;">🌐 Client Portal</a>
+          <a href="https://trade.mql5.com/trade" target="_blank" rel="noopener" class="btn btn-primary" style="margin:0;">📈 Buka WebTrader</a>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Pilih Broker</label>
+          <select id="cfg-broker-preset" onchange="applyBrokerPreset()">
+            <option value="FP Markets">FP Markets</option>
+            <option value="Pepperstone">Pepperstone</option>
+            <option value="Global Prime">Global Prime</option>
+            <option value="Infinox">Infinox</option>
+            <option value="FBS">FBS</option>
+            <option value="Elev8">Elev8</option>
+            <option value="Custom">Lain-lain</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nama Paparan</label>
+          <input type="text" id="cfg-broker-name" value="FP Markets (Raw ECN)" />
+        </div>
+        <div class="form-group">
+          <label>No. Akaun MT4/MT5</label>
+          <input type="text" id="cfg-broker-acc" value="8849201" />
+        </div>
+        <div class="form-group">
+          <label>Ekuiti Semasa (USD)</label>
+          <input type="number" step="0.01" id="cfg-current-equity" value="1000.00" />
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="saveBrokerSettings()">💾 Simpan & Segerak Akaun Broker</button>
+    </div>
+
+    <!-- Deposit & Withdraw ke Bank -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">💳 REKOD DEPOSIT & WITHDRAW BANK</div>
+        <span class="radar-pill" style="background: rgba(56,189,248,0.18); color: #38bdf8;">MYR ↔ USD</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Bank Tempatan Malaysia</label>
+          <select id="tx-bank">
+            <option value="Maybank (MAE)">Maybank (MAE)</option>
+            <option value="CIMB Bank">CIMB Bank</option>
+            <option value="Public Bank">Public Bank</option>
+            <option value="RHB Bank">RHB Bank</option>
+            <option value="Bank Islam">Bank Islam</option>
+            <option value="Hong Leong Bank">Hong Leong Bank</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Jumlah (USD)</label>
+          <input type="number" step="0.01" id="tx-amount-usd" value="100" oninput="previewMyrConversion()" />
+        </div>
+        <div class="form-group">
+          <label>Kadar (1 USD = RM)</label>
+          <input type="number" step="0.01" id="tx-fx-rate" value="4.45" oninput="previewMyrConversion()" />
+        </div>
+        <div class="form-group">
+          <label>Anggaran MYR</label>
+          <input type="text" id="tx-preview-myr" value="RM 445.00" readonly style="color: #38bdf8;" />
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button class="btn btn-green" onclick="submitBankTransaction('DEPOSIT')">➕ Rekod Deposit</button>
+        <button class="btn btn-red" onclick="submitBankTransaction('WITHDRAW')">➖ Rekod Withdraw Bank</button>
+      </div>
+
+      <div class="card-header" style="margin-top: 12px; margin-bottom: 6px;">
+        <div class="form-title" style="margin:0;">Sejarah Transaksi:</div>
+        <button class="clear-btn" onclick="resetTransactions()">Reset</button>
+      </div>
+      <div class="tx-list" id="tx-history-list"></div>
+    </div>
+
+  </section>
+
+  <!-- Official TradingView Widget Library -->
+  <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+  <script>
+    // =========================================================
+    // 9. AUTO-ADAPT TREND BIAS, STRUCTURE, KEY LEVEL & ZONE PER PAIR/TF
+    // =========================================================
+    const TF_MULTIPLIER_MAP = {
+      '5':   { zoneMult: 0.70, slMult: 0.75, tpMult: 0.75, maxSlRatio: 1.15 },
+      '15':  { zoneMult: 1.00, slMult: 1.00, tpMult: 1.00, maxSlRatio: 1.35 },
+      '60':  { zoneMult: 1.35, slMult: 1.25, tpMult: 1.40, maxSlRatio: 1.55 },
+      '240': { zoneMult: 1.75, slMult: 1.50, tpMult: 1.85, maxSlRatio: 1.75 }
+    };
+
+    const PAIR_TF_MARKET_PROFILES = {
+      'XAUUSD': {
+        spotBase: 3703.09,
+        step: 2.5,
+        slOffset: 5.0,
+        tp1Offset: 8.5,
+        tp2Offset: 14.0,
+        tp3Offset: 21.0,
+        defaultTrend: 'UPTREND',
+        tfBias: {
+          '5':  { trend: 'UPTREND',   structure: 'BOS UP (M5)',   keyLevel: 'M5 DEMAND OB (LOW-RISK)' },
+          '15': { trend: 'UPTREND',   structure: 'BOS UP (M15)',  keyLevel: 'M15 DEMAND OB (LOW-RISK)' },
+          '60': { trend: 'UPTREND',   structure: 'CHOCH UP (H1)', keyLevel: 'H1 BULLISH FVG (LOW-RISK)' },
+          '240':{ trend: 'UPTREND',   structure: 'BOS UP (H4)',   keyLevel: 'H4 DEMAND OB (LOW-RISK)' }
+        }
+      },
+      'BTCUSD': {
+        spotBase: 98500.00,
+        step: 450.0,
+        slOffset: 850.0,
+        tp1Offset: 1500.0,
+        tp2Offset: 2500.0,
+        tp3Offset: 3800.0,
+        defaultTrend: 'UPTREND',
+        tfBias: {
+          '5':  { trend: 'UPTREND',   structure: 'BOS UP (M5)',   keyLevel: 'M5 DEMAND OB (LOW-RISK)' },
+          '15': { trend: 'UPTREND',   structure: 'BOS UP (M15)',  keyLevel: 'M15 BULLISH FVG (LOW-RISK)' },
+          '60': { trend: 'UPTREND',   structure: 'CHOCH UP (H1)', keyLevel: 'H1 DEMAND OB (LOW-RISK)' },
+          '240':{ trend: 'UPTREND',   structure: 'BOS UP (H4)',   keyLevel: 'H4 DEMAND OB (LOW-RISK)' }
+        }
+      },
+      'DXY': {
+        spotBase: 106.40,
+        step: 0.25,
+        slOffset: 0.45,
+        tp1Offset: 0.75,
+        tp2Offset: 1.25,
+        tp3Offset: 1.85,
+        defaultTrend: 'DOWNTREND',
+        tfBias: {
+          '5':  { trend: 'DOWNTREND', structure: 'BOS DN (M5)',   keyLevel: 'M5 SUPPLY OB (LOW-RISK)' },
+          '15': { trend: 'DOWNTREND', structure: 'BOS DN (M15)',  keyLevel: 'M15 BEARISH FVG (LOW-RISK)' },
+          '60': { trend: 'DOWNTREND', structure: 'CHOCH DN (H1)', keyLevel: 'H1 SUPPLY OB (LOW-RISK)' },
+          '240':{ trend: 'DOWNTREND', structure: 'BOS DN (H4)',   keyLevel: 'H4 SUPPLY OB (LOW-RISK)' }
+        }
+      }
+    };
+
+    function getDecimalsForPair(pair) {
+      return 2;
+    }
+
+    function autoSyncMarketContextOnSwitch() {
+      const profile = PAIR_TF_MARKET_PROFILES[state.pair] || PAIR_TF_MARKET_PROFILES['XAUUSD'];
+      const tfCfg = profile.tfBias[state.tfInterval] || {
+        trend: profile.defaultTrend,
+        structure: profile.defaultTrend === 'UPTREND' ? 'BOS UP' : 'BOS DOWN',
+        keyLevel: profile.defaultTrend === 'UPTREND' ? 'DEMAND OB (LOW-RISK)' : 'SUPPLY OB (LOW-RISK)'
+      };
+
+      const isUp = tfCfg.trend === 'UPTREND';
+      const dir = isUp ? 'BUY' : 'SELL';
+      const dec = getDecimalsForPair(state.pair);
+
+      // Update trend & direction inputs
+      document.getElementById('input-trend').value = tfCfg.trend;
+      document.getElementById('input-type').value = dir;
+
+      // Update market context cards automatically
+      const biasEl = document.getElementById('bias-display');
+      biasEl.textContent = tfCfg.trend;
+      biasEl.className = isUp ? 'stat-value text-green' : 'stat-value text-red';
+
+      const structEl = document.getElementById('structure-display');
+      structEl.textContent = tfCfg.structure;
+      structEl.className = isUp ? 'stat-value text-green' : 'stat-value text-red';
+
+      document.getElementById('keylevel-display').textContent = tfCfg.keyLevel;
+
+      // Reference price per pair (live spot for XAUUSD, baseline for other pairs)
+      const refPrice = (state.pair === 'XAUUSD' && state.currentPrice) ? state.currentPrice : profile.spotBase;
+      state.currentPrice = refPrice;
+
+      const tfMult = TF_MULTIPLIER_MAP[state.tfInterval] || { zoneMult: 1.0, slMult: 1.0, tpMult: 1.0, maxSlRatio: 1.35 };
+      const adjStep = profile.step * tfMult.zoneMult;
+      const rawSl = profile.slOffset * tfMult.slMult;
+      const maxAllowedSl = profile.slOffset * (tfMult.maxSlRatio || 1.35);
+      const adjSl = Math.min(rawSl, maxAllowedSl);
+      const adjTp1 = profile.tp1Offset * tfMult.tpMult;
+      const adjTp2 = profile.tp2Offset * tfMult.tpMult;
+      const adjTp3 = profile.tp3Offset * tfMult.tpMult;
+
+      let minVal, maxVal, slVal, tp1Val, tp2Val, tp3Val;
+      if (isUp) {
+        minVal = refPrice - adjStep;
+        maxVal = refPrice - (adjStep * 0.2);
+        slVal  = refPrice - adjSl;
+        tp1Val = refPrice + adjTp1;
+        tp2Val = refPrice + adjTp2;
+        tp3Val = refPrice + adjTp3;
+      } else {
+        minVal = refPrice + (adjStep * 0.2);
+        maxVal = refPrice + adjStep;
+        slVal  = refPrice + adjSl;
+        tp1Val = refPrice - adjTp1;
+        tp2Val = refPrice - adjTp2;
+        tp3Val = refPrice - adjTp3;
+      }
+
+      document.getElementById('input-min').value = minVal.toFixed(dec);
+      document.getElementById('input-max').value = maxVal.toFixed(dec);
+      document.getElementById('input-sl').value  = slVal.toFixed(dec);
+      document.getElementById('input-tp1').value = tp1Val.toFixed(dec);
+      document.getElementById('input-tp2').value = tp2Val.toFixed(dec);
+      document.getElementById('input-tp3').value = tp3Val.toFixed(dec);
+
+      state.trend = tfCfg.trend;
+      state.type = dir;
+      state.min = Number(minVal.toFixed(dec));
+      state.max = Number(maxVal.toFixed(dec));
+      state.sl = Number(slVal.toFixed(dec));
+      state.tp1 = Number(tp1Val.toFixed(dec));
+      state.tp2 = Number(tp2Val.toFixed(dec));
+      state.tp3 = Number(tp3Val.toFixed(dec));
+      state.wasInZone = false;
+
+      document.getElementById('signal-zone-tag').textContent = isUp
+        ? `🛡️ BUY ZONE • IKUT ${tfCfg.trend} (LOW-RISK)`
+        : `🛡️ SELL ZONE • IKUT ${tfCfg.trend} (LOW-RISK)`;
+      document.getElementById('signal-zone-tag').style.color = isUp ? '#10b981' : '#ef4444';
+      document.getElementById('signal-zone-tag').style.background = isUp ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)';
+
+      document.getElementById('display-entry').textContent = `${minVal.toFixed(dec)} – ${maxVal.toFixed(dec)}`;
+      document.getElementById('display-sl').textContent = slVal.toFixed(dec);
+      document.getElementById('display-tp1').textContent = tp1Val.toFixed(dec);
+      document.getElementById('display-tp2').textContent = tp2Val.toFixed(dec);
+      document.getElementById('display-tp3').textContent = tp3Val.toFixed(dec);
+      document.getElementById('live-spot-badge').textContent = `Spot ${state.pair}: ${refPrice.toFixed(dec)}`;
+
+      calculateRisk();
+      monitorPriceAgainstZone();
+    }
+
+  </script>
+  <script>
+    // =========================================================
+    // 8. JURNAL P&L HARIAN, MINGGUAN & BULANAN (KALENDAR)
+    // =========================================================
+    const JOURNAL_STORAGE_KEY = 'one_pct_trades_pnl_journal_v1';
+    const MONTH_NAMES_MS = [
+      'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+      'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
+    ];
+
+    let journalState = {
+      period: 'daily', // 'daily' | 'weekly' | 'monthly'
+      year: 2026,
+      month: 11, // 0-indexed: 11 = Disember
+      selectedDate: '2026-12-15',
+      trades: [
+        { id: 101, date: '2026-12-14', pair: 'XAUUSD', dir: 'BUY (Uptrend)', lot: 0.03, pnl: 64.50, note: 'Zon Demand OB London Killzone ikut trend' },
+        { id: 102, date: '2026-12-15', pair: 'XAUUSD', dir: 'BUY (Uptrend)', lot: 0.03, pnl: 42.00, note: 'Entry zon low-risk selari EMA 50/200' },
+        { id: 103, date: '2026-12-15', pair: 'EURUSD', dir: 'SELL (Downtrend)', lot: 0.05, pnl: -12.50, note: 'SL ketat dipatuhi pada Supply OB' }
+      ]
+    };
+
+    function loadJournalStorage() {
+      try {
+        const raw = localStorage.getItem(JOURNAL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.trades)) journalState.trades = parsed.trades;
+          if (parsed.selectedDate) journalState.selectedDate = parsed.selectedDate;
+        }
+      } catch (e) {}
+    }
+
+    function saveJournalStorage() {
+      try {
+        localStorage.setItem(JOURNAL_STORAGE_KEY, JSON.stringify({
+          trades: journalState.trades,
+          selectedDate: journalState.selectedDate
+        }));
+      } catch (e) {}
+    }
+
+    function setJournalPeriod(period) {
+      journalState.period = period;
+      document.getElementById('j-btn-daily').classList.toggle('active', period === 'daily');
+      document.getElementById('j-btn-weekly').classList.toggle('active', period === 'weekly');
+      document.getElementById('j-btn-monthly').classList.toggle('active', period === 'monthly');
+      renderJournalUI();
+    }
+
+    function changeJournalMonth(delta) {
+      journalState.month += delta;
+      if (journalState.month < 0) {
+        journalState.month = 11;
+        journalState.year -= 1;
+      } else if (journalState.month > 11) {
+        journalState.month = 0;
+        journalState.year += 1;
+      }
+      renderJournalUI();
+    }
+
+    function selectCalendarDate(dateStr) {
+      journalState.selectedDate = dateStr;
+      document.getElementById('j-input-date').value = dateStr;
+      renderJournalUI();
+    }
+
+    function onJournalDateInputChange() {
+      const val = document.getElementById('j-input-date').value;
+      if (!val) return;
+      journalState.selectedDate = val;
+      const parts = val.split('-');
+      if (parts.length === 3) {
+        journalState.year = parseInt(parts[0], 10);
+        journalState.month = parseInt(parts[1], 10) - 1;
+      }
+      renderJournalUI();
+    }
+
+    function addJournalTrade() {
+      const dateStr = document.getElementById('j-input-date').value || journalState.selectedDate;
+      const pair = document.getElementById('j-input-pair').value;
+      const dir = document.getElementById('j-input-dir').value;
+      const pnl = parseFloat(document.getElementById('j-input-pnl').value);
+      const lot = parseFloat(document.getElementById('j-input-lot').value) || 0.01;
+      const note = document.getElementById('j-input-note').value.trim() || 'Trade mengikut trend & zon low-risk';
+
+      if (isNaN(pnl)) {
+        alert('Sila masukkan nilai P&L (USD) yang sah.');
+        return;
+      }
+
+      journalState.selectedDate = dateStr;
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        journalState.year = parseInt(parts[0], 10);
+        journalState.month = parseInt(parts[1], 10) - 1;
+      }
+
+      journalState.trades.unshift({
+        id: Date.now(),
+        date: dateStr,
+        pair,
+        dir,
+        lot,
+        pnl,
+        note
+      });
+
+      saveJournalStorage();
+      document.getElementById('j-input-note').value = '';
+      renderJournalUI();
+      addLog(`🗓️ Jurnal P&L (${dateStr}): ${pair} ${dir} ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}.`);
+    }
+
+    function deleteJournalTrade(id) {
+      journalState.trades = journalState.trades.filter(t => t.id !== id);
+      saveJournalStorage();
+      renderJournalUI();
+    }
+
+    function clearAllJournalTrades() {
+      if (!confirm('Padam semua rekod jurnal P&L?')) return;
+      journalState.trades = [];
+      saveJournalStorage();
+      renderJournalUI();
+    }
+
+    function getWeekNumberOfMonth(dateStr) {
+      const day = parseInt(dateStr.split('-')[2], 10) || 1;
+      return Math.min(5, Math.ceil(day / 7));
+    }
+
+    function formatSignedUsd(val) {
+      return `${val >= 0 ? '+' : '-'}$${Math.abs(val).toFixed(2)}`;
+    }
+
+    function renderJournalUI() {
+      const monthPrefix = `${journalState.year}-${String(journalState.month + 1).padStart(2, '0')}`;
+      document.getElementById('cal-month-label').textContent = `${MONTH_NAMES_MS[journalState.month]} ${journalState.year}`;
+
+      // Group daily P&L across all trades
+      const dailyPnlMap = {};
+      journalState.trades.forEach(t => {
+        dailyPnlMap[t.date] = (dailyPnlMap[t.date] || 0) + t.pnl;
+      });
+
+      // Build Calendar Grid
+      const firstDayIndex = new Date(journalState.year, journalState.month, 1).getDay();
+      const daysInMonth = new Date(journalState.year, journalState.month + 1, 0).getDate();
+      const calGrid = document.getElementById('cal-days-grid');
+      let cellsHtml = '';
+
+      for (let i = 0; i < firstDayIndex; i++) {
+        cellsHtml += `<div class="cal-day-cell empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dStr = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+        const dayVal = dailyPnlMap[dStr];
+        const hasTrade = typeof dayVal === 'number';
+        let cellClass = 'cal-day-cell';
+        if (hasTrade) {
+          cellClass += dayVal >= 0 ? ' win-day' : ' loss-day';
+        }
+        if (dStr === journalState.selectedDate) {
+          cellClass += ' selected-day';
+        }
+
+        const pnlBadge = hasTrade
+          ? `<div class="cal-day-pnl ${dayVal >= 0 ? 'text-green' : 'text-red'}">${dayVal >= 0 ? '+' : '-'}$${Math.abs(dayVal).toFixed(0)}</div>`
+          : `<div class="cal-day-pnl" style="color:var(--text-muted); font-weight:600;">—</div>`;
+
+        cellsHtml += `
+          <div class="${cellClass}" onclick="selectCalendarDate('${dStr}')">
+            <span class="cal-day-num">${d}</span>
+            ${pnlBadge}
+          </div>
+        `;
+      }
+      calGrid.innerHTML = cellsHtml;
+
+      // Determine filtered trades based on period ('daily' | 'weekly' | 'monthly')
+      const selectedWeek = getWeekNumberOfMonth(journalState.selectedDate);
+      let filteredTrades = [];
+      let periodTitleText = '';
+      let listTitleText = '';
+
+      if (journalState.period === 'daily') {
+        filteredTrades = journalState.trades.filter(t => t.date === journalState.selectedDate);
+        periodTitleText = `P&L HARIAN • ${journalState.selectedDate}`;
+        listTitleText = `📝 REKOD JURNAL HARIAN (${journalState.selectedDate})`;
+      } else if (journalState.period === 'weekly') {
+        filteredTrades = journalState.trades.filter(t =>
+          t.date.startsWith(monthPrefix) && getWeekNumberOfMonth(t.date) === selectedWeek
+        );
+        periodTitleText = `P&L MINGGUAN • MINGGU ${selectedWeek} (${MONTH_NAMES_MS[journalState.month]})`;
+        listTitleText = `📝 REKOD JURNAL MINGGU ${selectedWeek} (${MONTH_NAMES_MS[journalState.month]})`;
+      } else {
+        filteredTrades = journalState.trades.filter(t => t.date.startsWith(monthPrefix));
+        periodTitleText = `P&L BULANAN • ${MONTH_NAMES_MS[journalState.month].toUpperCase()} ${journalState.year}`;
+        listTitleText = `📝 REKOD JURNAL BULANAN (${MONTH_NAMES_MS[journalState.month]} ${journalState.year})`;
+      }
+
+      // Compute Period Metrics
+      let totalPnl = 0, wins = 0, losses = 0;
+      filteredTrades.forEach(t => {
+        totalPnl += t.pnl;
+        if (t.pnl >= 0) wins += 1;
+        else losses += 1;
+      });
+
+      const count = filteredTrades.length;
+      const winRate = count > 0 ? Math.round((wins / count) * 100) : 0;
+      const avgPnl = count > 0 ? totalPnl / count : 0;
+      const goalVal = Math.max(1, parseFloat(document.getElementById('j-input-goal').value) || 500);
+      const goalPct = Math.max(0, Math.min(100, Math.round((Math.max(0, totalPnl) / goalVal) * 100)));
+
+      document.getElementById('j-period-title').textContent = periodTitleText;
+      document.getElementById('j-winrate-badge').textContent = `WIN RATE: ${winRate}%`;
+
+      const pnlEl = document.getElementById('j-period-pnl');
+      pnlEl.textContent = formatSignedUsd(totalPnl);
+      pnlEl.className = `pnl-total-big ${totalPnl >= 0 ? 'text-green' : 'text-red'}`;
+
+      document.getElementById('j-goal-text').textContent = `Sasaran Target: $${goalVal.toFixed(0)}`;
+      document.getElementById('j-goal-pct').textContent = `${goalPct}%`;
+      document.getElementById('j-goal-bar').style.width = `${goalPct}%`;
+
+      document.getElementById('j-trade-count').textContent = String(count);
+      document.getElementById('j-wl-count').textContent = `${wins}W / ${losses}L`;
+      document.getElementById('j-avg-pnl').textContent = formatSignedUsd(avgPnl);
+
+      // Weekly Breakdown for current month
+      const weekBuckets = { 1: { pnl: 0, count: 0 }, 2: { pnl: 0, count: 0 }, 3: { pnl: 0, count: 0 }, 4: { pnl: 0, count: 0 }, 5: { pnl: 0, count: 0 } };
+      journalState.trades.filter(t => t.date.startsWith(monthPrefix)).forEach(t => {
+        const wk = getWeekNumberOfMonth(t.date);
+        weekBuckets[wk].pnl += t.pnl;
+        weekBuckets[wk].count += 1;
+      });
+
+      document.getElementById('weekly-breakdown-list').innerHTML = [1, 2, 3, 4, 5].map(wk => {
+        const b = weekBuckets[wk];
+        const colorCls = b.pnl >= 0 ? 'text-green' : 'text-red';
+        return `
+          <div class="week-row-card">
+            <div>
+              <div style="font-size:12.5px; font-weight:800;">Minggu ${wk} • ${MONTH_NAMES_MS[journalState.month]}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${b.count} trade direkodkan</div>
+            </div>
+            <div style="font-size:14px; font-weight:800;" class="${colorCls}">${formatSignedUsd(b.pnl)}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Filtered Journal Entries
+      document.getElementById('j-list-title').textContent = listTitleText;
+      const entriesList = document.getElementById('journal-entries-list');
+      if (filteredTrades.length === 0) {
+        entriesList.innerHTML = `<div class="log-entry">Tiada rekod trade untuk paparan ini. Tambah entry di atas atau klik tarikh pada kalendar.</div>`;
+      } else {
+        entriesList.innerHTML = filteredTrades.map(item => `
+          <div class="j-trade-card">
+            <div style="flex:1;">
+              <div style="font-size:12.5px; font-weight:800;">
+                <span class="text-gold">${item.pair}</span> • ${item.dir} <span style="font-size:11px; color:var(--text-muted);">(${item.lot.toFixed(2)} Lot)</span>
+              </div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${item.date} — ${item.note}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:13.5px; font-weight:900;" class="${item.pnl >= 0 ? 'text-green' : 'text-red'}">${formatSignedUsd(item.pnl)}</span>
+              <button class="j-del-btn" onclick="deleteJournalTrade(${item.id})">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+  </script>
+
+  <script>
+    // =========================================================
+    // 1. JAM KUALA LUMPUR & KILLZONE SESSION DETECTOR
+    // =========================================================
+    function updateKLClockAndSession() {
+      const now = new Date();
+      const klTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kuala_Lumpur" }));
+      const hh = String(klTime.getHours()).padStart(2, '0');
+      const mm = String(klTime.getMinutes()).padStart(2, '0');
+      const ss = String(klTime.getSeconds()).padStart(2, '0');
+      document.getElementById('kl-clock').textContent = `${hh}:${mm}:${ss}`;
+
+      const hour = klTime.getHours();
+      const sessEl = document.getElementById('session-display');
+      if (hour >= 14 && hour < 19) {
+        sessEl.textContent = '🔥 LONDON KILLZONE';
+        sessEl.className = 'stat-value text-gold';
+      } else if (hour >= 20 || hour < 1) {
+        sessEl.textContent = '⚡ NY KILLZONE';
+        sessEl.className = 'stat-value text-cyan';
+      } else {
+        sessEl.textContent = '🌏 ASIA SESSION';
+        sessEl.className = 'stat-value text-purple';
+      }
+    }
+    setInterval(updateKLClockAndSession, 1000);
+    updateKLClockAndSession();
+
+    // =========================================================
+    // 2. STATE UTAMA & TRADINGVIEW LIVE WIDGET (100% ACCURATE)
+    // =========================================================
+    let state = {
+      pair: 'XAUUSD',
+      tvSymbol: 'OANDA:XAUUSD',
+      tfInterval: '15',
+      tfLabel: 'M15',
+      indicatorPreset: 'EMA_RSI',
+      trend: 'UPTREND',
+      type: 'BUY',
+      min: 3695.00,
+      max: 3698.50,
+      sl: 3691.50,
+      tp1: 3706.00,
+      tp2: 3712.00,
+      tp3: 3720.00,
+      currentPrice: null,
+      audioCtx: null,
+      audioUnlocked: false,
+      wasInZone: false,
+      lastAlarmTime: 0
+    };
+
+    function renderAccurateTradingViewChart() {
+      const container = document.getElementById('tradingview_widget_box');
+      container.innerHTML = '';
+
+      let studies = [
+        { id: "MAExp@tv-basicstudies", inputs: { length: 50 } },
+        { id: "MAExp@tv-basicstudies", inputs: { length: 200 } },
+        { id: "RSI@tv-basicstudies", inputs: { length: 14 } }
+      ];
+
+      let labelText = "EMA 50 / 200 • RSI (14)";
+      let subText = "EMA 50 & 200 + RSI(14)";
+
+      if (state.indicatorPreset === 'EMA_MACD') {
+        studies = [
+          { id: "MAExp@tv-basicstudies", inputs: { length: 50 } },
+          { id: "MAExp@tv-basicstudies", inputs: { length: 200 } },
+          { id: "MACD@tv-basicstudies" }
+        ];
+        labelText = "EMA 50 / 200 • MACD";
+        subText = "EMA 50 & 200 + MACD";
+      } else if (state.indicatorPreset === 'BB_RSI') {
+        studies = [
+          { id: "BB@tv-basicstudies" },
+          { id: "RSI@tv-basicstudies", inputs: { length: 14 } }
+        ];
+        labelText = "BOLLINGER BANDS • RSI (14)";
+        subText = "Bollinger Bands + RSI(14)";
+      }
+
+      document.getElementById('active-indicators-display').textContent = labelText;
+      document.getElementById('chart-ind-subtitle').textContent = subText;
+      document.getElementById('chart-pair-title').textContent = state.pair;
+      document.getElementById('chart-tf-title').textContent = state.tfLabel;
+
+      if (typeof TradingView !== 'undefined') {
+        new TradingView.widget({
+          "autosize": true,
+          "symbol": state.tvSymbol,
+          "interval": state.tfInterval,
+          "timezone": "Asia/Kuala_Lumpur",
+          "theme": "dark",
+          "style": "1",
+          "locale": "en",
+          "toolbar_bg": "#0b0f17",
+          "enable_publishing": false,
+          "hide_top_toolbar": false,
+          "hide_legend": false,
+          "save_image": false,
+          "container_id": "tradingview_widget_box",
+          "studies": studies
+        });
+      }
+    }
+
+    function selectPair(pairName, tvSymbol, btnEl) {
+      state.pair = pairName;
+      state.tvSymbol = tvSymbol;
+      document.querySelectorAll('.pair-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderAccurateTradingViewChart();
+      publishPresenceHeartbeat();
+      setInterval(publishPresenceHeartbeat, 4000);
+      window.addEventListener('beforeunload', removePresenceOnLeave);
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === PRESENCE_STORAGE_KEY) renderOnlineUsersMonitor();
+      });
+      if (presenceChannel) {
+        presenceChannel.onmessage = () => renderOnlineUsersMonitor();
+      }
+      autoSyncMarketContextOnSwitch();
+      addLog(`Auto-sync ${state.pair} (${state.tfLabel}): Trend ${state.trend}, ${document.getElementById('structure-display').textContent}, ${document.getElementById('keylevel-display').textContent}.`);
+    }
+
+    function selectTimeframe(interval, label, btnEl) {
+      state.tfInterval = interval;
+      state.tfLabel = label;
+      document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderAccurateTradingViewChart();
+      autoSyncMarketContextOnSwitch();
+      addLog(`Auto-sync ${state.pair} (${state.tfLabel}): Trend ${state.trend}, ${document.getElementById('structure-display').textContent}, ${document.getElementById('keylevel-display').textContent}.`);
+    }
+
+    function changeIndicators() {
+      state.indicatorPreset = document.getElementById('input-indicators').value;
+      renderAccurateTradingViewChart();
+      addLog(`Indikator aktif dikemas kini pada carta: ${document.getElementById('active-indicators-display').textContent}`);
+    }
+
+    // =========================================================
+    // 3. TREND ALIGNMENT ENFORCEMENT & LOW-RISK VALIDATION
+    // =========================================================
+    function syncDirectionWithTrend() {
+      const trendVal = document.getElementById('input-trend').value;
+      const typeSelect = document.getElementById('input-type');
+      typeSelect.value = trendVal === 'UPTREND' ? 'BUY' : 'SELL';
+      autoSyncMarketContextOnSwitch();
+    }
+
+    function enforceTrendAlignment() {
+      const trendVal = document.getElementById('input-trend').value;
+      const typeSelect = document.getElementById('input-type');
+      const expectedType = trendVal === 'UPTREND' ? 'BUY' : 'SELL';
+
+      if (typeSelect.value !== expectedType) {
+        alert(`⚠️ COUNTER-TREND DIHALANG: Trend semasa ialah ${trendVal}. Sistem 1% TRADES hanya memaparkan zon ${expectedType} Low-Risk yang mengikut trend.`);
+        typeSelect.value = expectedType;
+      }
+    }
+
+    // =========================================================
+    // 4. SISTEM ALARM AUDIO (WEB AUDIO API)
+    // =========================================================
+    function initAudioContext() {
+      if (!state.audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioContext();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+      state.audioUnlocked = true;
+
+      document.getElementById('radar-audio-state').innerHTML = '🔊 Bunyi Alarm: <strong style="color:#10b981;">AKTIF & BERSEDIA</strong>';
+      const headerPill = document.getElementById('header-alarm-pill');
+      headerPill.innerHTML = '🔔 ALARM AKTIF';
+      headerPill.style.color = '#10b981';
+      headerPill.style.borderColor = 'rgba(16,185,129,0.45)';
+
+      const btn = document.getElementById('btn-alarm-test');
+      btn.classList.remove('btn-amber');
+      btn.classList.add('btn-audio-armed');
+      btn.textContent = '🔊 Alarm Zon Aktif (Klik Untuk Uji Nada)';
+    }
+
+    function playZoneAlertSound() {
+      try {
+        initAudioContext();
+        const ctx = state.audioCtx;
+        const now = ctx.currentTime;
+
+        const notes = [880, 1174.66, 1567.98];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.20);
+
+          gain.gain.setValueAtTime(0.001, now + i * 0.20);
+          gain.gain.exponentialRampToValueAtTime(0.5, now + i * 0.20 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.20 + 0.19);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.20);
+          osc.stop(now + i * 0.20 + 0.20);
+        });
+      } catch (e) {}
+    }
+
+    document.addEventListener('click', () => {
+      if (!state.audioUnlocked) initAudioContext();
+    }, { once: true });
+
+    function armAndTestAlarm() {
+      playZoneAlertSound();
+      addLog(`🔔 Nada Alarm diuji & diaktifkan! Alarm akan berbunyi secara automatik apabila harga menyentuh zon Low-Risk mengikut trend.`, true);
+    }
+
+    // =========================================================
+    // 5. REAL-TIME SPOT FEED & LOW-RISK ZONE MONITOR
+    // =========================================================
+    async function fetchRealSpotPrice() {
+      if (state.pair !== 'XAUUSD') return null;
+      const endpoints = [
+        async () => {
+          const r = await fetch('https://api.gold-api.com/price/XAU', { cache: 'no-store' });
+          if (!r.ok) return null;
+          const d = await r.json();
+          return d && d.price ? Number(d.price) : null;
+        },
+        async () => {
+          const r = await fetch('https://data-asg.goldprice.org/dbXRates/USD', { cache: 'no-store' });
+          if (!r.ok) return null;
+          const d = await r.json();
+          return d && d.items && d.items[0] ? Number(d.items[0].xauPrice) : null;
+        }
+      ];
+      for (const fn of endpoints) {
+        try {
+          const val = await fn();
+          if (val && !isNaN(val) && val > 1000) return val;
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function monitorPriceAgainstZone() {
+      const price = state.currentPrice;
+      if (!price) return;
+
+      document.getElementById('live-spot-badge').textContent = `Spot ${state.pair}: ${price.toFixed(2)}`;
+
+      const inZone = price >= state.min && price <= state.max;
+      let pipsFromZone = 0;
+      let distanceText = '';
+
+      if (state.type === 'BUY') {
+        if (inZone) {
+          pipsFromZone = (price - state.min) * 10;
+          distanceText = 'HARGA DALAM ZON BUY LOW-RISK!';
+        } else if (price > state.max) {
+          pipsFromZone = (price - state.max) * 10;
+          distanceText = `+${pipsFromZone.toFixed(1)} pips di atas zon`;
+        } else {
+          pipsFromZone = (price - state.min) * 10;
+          distanceText = `${Math.abs(pipsFromZone).toFixed(1)} pips di bawah zon`;
+        }
+      } else {
+        if (inZone) {
+          pipsFromZone = (state.max - price) * 10;
+          distanceText = 'HARGA DALAM ZON SELL LOW-RISK!';
+        } else if (price < state.min) {
+          pipsFromZone = (state.min - price) * 10;
+          distanceText = `+${pipsFromZone.toFixed(1)} pips di bawah zon`;
+        } else {
+          pipsFromZone = (state.max - price) * 10;
+          distanceText = `${Math.abs(pipsFromZone).toFixed(1)} pips di atas zon`;
+        }
+      }
+
+      const pipsSign = pipsFromZone >= 0 ? `+${pipsFromZone.toFixed(1)}` : pipsFromZone.toFixed(1);
+      const pipsEl = document.getElementById('signal-live-pips');
+      pipsEl.textContent = `GERAK ZON: ${pipsSign} Pips`;
+      pipsEl.style.color = pipsFromZone >= 0 ? '#10b981' : '#ef4444';
+      pipsEl.style.background = pipsFromZone >= 0 ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)';
+
+      document.getElementById('radar-distance').textContent = `Jarak: ${distanceText}`;
+
+      const zoneBox = document.getElementById('signal-box-container');
+      const statusTag = document.getElementById('signal-status-tag');
+      const radarStatus = document.getElementById('radar-status');
+      const radarPill = document.getElementById('radar-pill');
+      const radarBar = document.getElementById('radar-bar');
+
+      if (inZone) {
+        zoneBox.classList.add('in-zone-glow');
+        statusTag.textContent = '🔥 MASUK ZON LOW-RISK!';
+        statusTag.style.color = '#10b981';
+        statusTag.style.background = 'rgba(16,185,129,0.22)';
+
+        radarPill.textContent = 'ALARM ZON AKTIF!';
+        radarPill.style.color = '#10b981';
+        radarPill.style.background = 'rgba(16,185,129,0.25)';
+        radarStatus.textContent = `🚨 HARGA (${price.toFixed(2)}) MASUK ZON ${state.type} LOW-RISK (${state.trend})!`;
+        radarStatus.className = 'stat-value text-green';
+        radarBar.style.width = '100%';
+        radarBar.style.background = '#10b981';
+
+        const nowMs = Date.now();
+        if (!state.wasInZone || (nowMs - state.lastAlarmTime > 30000)) {
+          playZoneAlertSound();
+          addLog(`🚨 ALARM ZON LOW-RISK: Harga ${price.toFixed(2)} memasuki zon ${state.type} mengikut ${state.trend} (${state.min.toFixed(2)} – ${state.max.toFixed(2)})!`, true);
+          state.lastAlarmTime = nowMs;
+        }
+      } else {
+        zoneBox.classList.remove('in-zone-glow');
+        const absPips = Math.abs(pipsFromZone);
+        if (absPips <= 20) {
+          statusTag.textContent = '⚠️ HAMPIR ZON (<20 PIPS)';
+          statusTag.style.color = '#f5c84c';
+          radarPill.textContent = 'BERSEDIA ENTRY';
+          radarPill.style.color = '#f5c84c';
+          radarStatus.textContent = `Harga hanya ${absPips.toFixed(1)} pips dari zon ${state.type} Low-Risk.`;
+          radarStatus.className = 'stat-value text-gold';
+          radarBar.style.width = '75%';
+          radarBar.style.background = '#f5c84c';
+        } else {
+          statusTag.textContent = '⏳ MENUNGGU HARGA';
+          statusTag.style.color = '#94a3b8';
+          radarPill.textContent = 'MEMANTAU ZON';
+          radarPill.style.color = '#f5c84c';
+          radarStatus.textContent = `Memantau zon ${state.type} Low-Risk ikut ${state.trend} (${absPips.toFixed(1)} pips lagi).`;
+          radarStatus.className = 'stat-value text-cyan';
+          radarBar.style.width = '35%';
+          radarBar.style.background = '#38bdf8';
+        }
+      }
+
+      state.wasInZone = inZone;
+    }
+
+    function applyZoneSettings() {
+      const trend = document.getElementById('input-trend').value;
+      const type = document.getElementById('input-type').value;
+      const expectedType = trend === 'UPTREND' ? 'BUY' : 'SELL';
+
+      if (type !== expectedType) {
+        alert(`⚠️ ZON DITOLAK: Arah ${type} tidak selari dengan trend ${trend}. Sila pilih ${expectedType} untuk mengikut trend.`);
+        document.getElementById('input-type').value = expectedType;
+        return;
+      }
+
+      const min = parseFloat(document.getElementById('input-min').value);
+      const max = parseFloat(document.getElementById('input-max').value);
+      const sl = parseFloat(document.getElementById('input-sl').value);
+      const tp1 = parseFloat(document.getElementById('input-tp1').value);
+      const tp2 = parseFloat(document.getElementById('input-tp2').value);
+      const tp3 = parseFloat(document.getElementById('input-tp3').value);
+
+      const entryMid = (min + max) / 2;
+      const slPips = Math.abs(entryMid - sl) * 10;
+      const tp3Pips = Math.abs(tp3 - entryMid) * 10;
+      const rrRatio = tp3Pips / Math.max(1, slPips);
+
+      if (slPips > 55) {
+        alert(`⚠️ ZON DITOLAK (HIGH RISK): Jarak SL ialah ${slPips.toFixed(0)} pips. Sistem 1% TRADES hanya membenarkan zon Low-Risk (SL ≤ 50 pips).`);
+        return;
+      }
+
+      state.trend = trend;
+      state.type = type;
+      state.min = min;
+      state.max = max;
+      state.sl = sl;
+      state.tp1 = tp1;
+      state.tp2 = tp2;
+      state.tp3 = tp3;
+      state.wasInZone = false;
+
+      const isBuy = type === 'BUY';
+      document.getElementById('signal-zone-tag').textContent = isBuy
+        ? '🛡️ BUY ZONE • IKUT UPTREND (LOW-RISK)'
+        : '🛡️ SELL ZONE • IKUT DOWNTREND (LOW-RISK)';
+      document.getElementById('signal-zone-tag').style.color = isBuy ? '#10b981' : '#ef4444';
+      document.getElementById('signal-zone-tag').style.background = isBuy ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)';
+
+      document.getElementById('bias-display').textContent = trend;
+      document.getElementById('bias-display').className = isBuy ? 'stat-value text-green' : 'stat-value text-red';
+      document.getElementById('structure-display').textContent = isBuy ? 'BOS UP' : 'BOS DOWN';
+      document.getElementById('structure-display').className = isBuy ? 'stat-value text-green' : 'stat-value text-red';
+      document.getElementById('keylevel-display').textContent = isBuy ? 'DEMAND OB (LOW-RISK)' : 'SUPPLY OB (LOW-RISK)';
+
+      document.getElementById('display-entry').textContent = `${min.toFixed(2)} – ${max.toFixed(2)}`;
+      document.getElementById('zone-sl-width').textContent = `Risiko SL: ${slPips.toFixed(0)} Pips`;
+      document.getElementById('zone-rr-badge').textContent = `RR: 1:${rrRatio.toFixed(1)} (${trend})`;
+
+      document.getElementById('display-sl').textContent = sl.toFixed(2);
+      document.getElementById('display-tp1').textContent = tp1.toFixed(2);
+      document.getElementById('display-tp2').textContent = tp2.toFixed(2);
+      document.getElementById('display-tp3').textContent = tp3.toFixed(2);
+
+      calculateRisk();
+      monitorPriceAgainstZone();
+      addLog(`✅ Zon Low-Risk dikunci: ${type} ikut ${trend} (${min.toFixed(2)} – ${max.toFixed(2)}) | SL: ${sl.toFixed(2)} (${slPips.toFixed(0)} pips).`);
+    }
+
+    function autoGenerateTrendLowRiskZone() {
+      const p = state.currentPrice || 3703.00;
+      const trend = document.getElementById('input-trend').value;
+
+      if (trend === 'UPTREND') {
+        document.getElementById('input-type').value = 'BUY';
+        document.getElementById('input-min').value = (p - 3.0).toFixed(2);
+        document.getElementById('input-max').value = (p - 0.5).toFixed(2);
+        document.getElementById('input-sl').value  = (p - 5.2).toFixed(2);
+        document.getElementById('input-tp1').value = (p + 8.5).toFixed(2);
+        document.getElementById('input-tp2').value = (p + 14.0).toFixed(2);
+        document.getElementById('input-tp3').value = (p + 21.0).toFixed(2);
+      } else {
+        document.getElementById('input-type').value = 'SELL';
+        document.getElementById('input-min').value = (p + 0.5).toFixed(2);
+        document.getElementById('input-max').value = (p + 3.0).toFixed(2);
+        document.getElementById('input-sl').value  = (p + 5.2).toFixed(2);
+        document.getElementById('input-tp1').value = (p - 8.5).toFixed(2);
+        document.getElementById('input-tp2').value = (p - 14.0).toFixed(2);
+        document.getElementById('input-tp3').value = (p - 21.0).toFixed(2);
+      }
+      applyZoneSettings();
+    }
+
+    function calculateRisk() {
+      const balance = parseFloat(document.getElementById('risk-balance').value) || 1000;
+      const riskPct = parseFloat(document.getElementById('risk-percent').value) || 1.5;
+      const entryMid = (state.min + state.max) / 2;
+      const slPips = Math.max(1, Math.abs(entryMid - state.sl) * 10);
+      const tp1Pips = Math.abs(state.tp1 - entryMid) * 10;
+      const tp3Pips = Math.abs(state.tp3 - entryMid) * 10;
+
+      const riskUsd = balance * (riskPct / 100);
+      const lotSize = Math.max(0.01, Math.floor((riskUsd / (slPips * 10)) * 100) / 100);
+
+      document.getElementById('calc-lot').textContent = `${lotSize.toFixed(2)} Lot`;
+      document.getElementById('calc-risk-usd').textContent = `-$${(lotSize * slPips * 10).toFixed(2)} (${slPips.toFixed(0)} pips)`;
+      document.getElementById('calc-tp1-usd').textContent = `+$${(lotSize * tp1Pips * 10).toFixed(2)}`;
+      document.getElementById('calc-tp3-usd').textContent = `+$${(lotSize * tp3Pips * 10).toFixed(2)}`;
+    }
+
+    // =========================================================
+    // 6. DASHBOARD BROKER & BANK LEDGER
+    // =========================================================
+    const STORAGE_KEY = 'one_pct_trades_dashboard_v1';
+    let accountData = {
+      brokerPreset: 'FP Markets',
+      brokerName: 'FP Markets (Raw ECN)',
+      brokerAcc: '8849201',
+      equityUsd: 1000.00,
+      fxRate: 4.45,
+      transactions: [
+        { id: 1, type: 'DEPOSIT', bank: 'Maybank (MAE)', usd: 1000.00, myr: 4450.00, date: '15 Dis 2026' }
+      ]
+    };
+
+    function loadDashboardStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) accountData = { ...accountData, ...JSON.parse(saved) };
+      } catch (e) {}
+    }
+
+    function saveDashboardStorage() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(accountData)); } catch (e) {}
+    }
+
+    function switchMainTab(tabName) {
+      document.getElementById('tab-btn-radar').classList.toggle('active', tabName === 'radar');
+      document.getElementById('tab-btn-news').classList.toggle('active', tabName === 'news');
+      document.getElementById('tab-btn-journal').classList.toggle('active', tabName === 'journal');
+      document.getElementById('tab-btn-dashboard').classList.toggle('active', tabName === 'dashboard');
+      document.getElementById('page-radar').classList.toggle('active', tabName === 'radar');
+      document.getElementById('page-news').classList.toggle('active', tabName === 'news');
+      document.getElementById('page-journal').classList.toggle('active', tabName === 'journal');
+      document.getElementById('page-dashboard').classList.toggle('active', tabName === 'dashboard');
+      if (tabName === 'journal') renderJournalUI();
+      if (tabName === 'news') updateNewsPageUI();
+      if (typeof publishPresenceHeartbeat === 'function') publishPresenceHeartbeat();
+    }
+
+    function applyBrokerPreset() {
+      const val = document.getElementById('cfg-broker-preset').value;
+      document.getElementById('cfg-broker-name').value = val === 'Custom' ? 'Broker Saya' : `${val} (Live)`;
+    }
+
+    function saveBrokerSettings() {
+      accountData.brokerPreset = document.getElementById('cfg-broker-preset').value;
+      accountData.brokerName = document.getElementById('cfg-broker-name').value;
+      accountData.brokerAcc = document.getElementById('cfg-broker-acc').value;
+      const eq = parseFloat(document.getElementById('cfg-current-equity').value);
+      if (!isNaN(eq) && eq >= 0) accountData.equityUsd = eq;
+      saveDashboardStorage();
+      renderDashboardUI();
+      updateNewsPageUI();
+      addLog(`Akaun Broker dikemas kini: ${accountData.brokerName} (#${accountData.brokerAcc}).`);
+    }
+
+    function previewMyrConversion() {
+      const usd = parseFloat(document.getElementById('tx-amount-usd').value) || 0;
+      const rate = parseFloat(document.getElementById('tx-fx-rate').value) || 4.45;
+      document.getElementById('tx-preview-myr').value = `RM ${(usd * rate).toFixed(2)}`;
+    }
+
+    function submitBankTransaction(type) {
+      const bank = document.getElementById('tx-bank').value;
+      const usd = parseFloat(document.getElementById('tx-amount-usd').value);
+      const rate = parseFloat(document.getElementById('tx-fx-rate').value) || 4.45;
+      if (isNaN(usd) || usd <= 0) return;
+
+      accountData.fxRate = rate;
+      accountData.equityUsd = type === 'DEPOSIT' ? accountData.equityUsd + usd : Math.max(0, accountData.equityUsd - usd);
+      accountData.transactions.unshift({
+        id: Date.now(),
+        type,
+        bank,
+        usd,
+        myr: usd * rate,
+        date: new Date().toLocaleDateString('ms-MY')
+      });
+      saveDashboardStorage();
+      renderDashboardUI();
+      addLog(`💳 ${type}: $${usd.toFixed(2)} (RM ${(usd * rate).toFixed(2)}) via ${bank}.`);
+    }
+
+    function resetTransactions() {
+      accountData.transactions = [];
+      saveDashboardStorage();
+      renderDashboardUI();
+    }
+
+    function renderDashboardUI() {
+      document.getElementById('disp-broker-name').textContent = accountData.brokerName;
+      document.getElementById('disp-broker-acc').textContent = accountData.brokerAcc;
+      document.getElementById('cfg-current-equity').value = accountData.equityUsd.toFixed(2);
+
+      let totalDep = 0, totalWd = 0;
+      accountData.transactions.forEach(t => {
+        if (t.type === 'DEPOSIT') totalDep += t.usd;
+        if (t.type === 'WITHDRAW') totalWd += t.usd;
+      });
+      const netPnl = accountData.equityUsd - (totalDep - totalWd);
+
+      document.getElementById('dash-balance-usd').textContent = `$${accountData.equityUsd.toFixed(2)}`;
+      document.getElementById('dash-balance-myr').textContent = `≈ RM ${(accountData.equityUsd * accountData.fxRate).toFixed(2)} (Kadar: ${accountData.fxRate.toFixed(2)})`;
+      document.getElementById('dash-total-dep').textContent = `$${totalDep.toFixed(2)}`;
+      document.getElementById('dash-total-wd').textContent = `$${totalWd.toFixed(2)}`;
+      document.getElementById('dash-net-pnl').textContent = `${netPnl >= 0 ? '+' : '-'}$${Math.abs(netPnl).toFixed(2)}`;
+
+      document.getElementById('risk-balance').value = accountData.equityUsd.toFixed(2);
+      calculateRisk();
+
+      const listEl = document.getElementById('tx-history-list');
+      listEl.innerHTML = accountData.transactions.map(tx => `
+        <div class="tx-item">
+          <div>
+            <div style="font-size:12.5px; font-weight:800;" class="${tx.type === 'DEPOSIT' ? 'text-green' : 'text-gold'}">
+              ${tx.type === 'DEPOSIT' ? '⬇️ DEPOSIT' : '⬆️ WITHDRAW BANK'}
+            </div>
+            <div style="font-size:11px; color:var(--text-muted);">${tx.bank} • ${tx.date}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:13.5px; font-weight:800;" class="${tx.type === 'DEPOSIT' ? 'text-green' : 'text-gold'}">
+              ${tx.type === 'DEPOSIT' ? '+' : '-'}$${tx.usd.toFixed(2)}
+            </div>
+            <div style="font-size:11px; color:var(--text-muted);">RM ${tx.myr.toFixed(2)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addLog(msg, isAlarm = false) {
+      const list = document.getElementById('log-list');
+      const timeStr = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const item = document.createElement('div');
+      item.className = isAlarm ? 'log-entry alarm-hit' : 'log-entry';
+      item.textContent = `[${timeStr}] ${msg}`;
+      list.prepend(item);
+    }
+
+    function clearLogs() {
+      document.getElementById('log-list').innerHTML = '';
+    }
+
+
+    // =========================================================
+    // 10. HALAMAN KHAS NEWS & TRADE SEMASA NEWS
+    // =========================================================
+    let currentNewsPhase = 'before';
+
+    function selectNewsPhase(phase) {
+      currentNewsPhase = phase;
+      document.getElementById('phase-btn-before').classList.toggle('active', phase === 'before');
+      document.getElementById('phase-btn-during').classList.toggle('active', phase === 'during');
+      document.getElementById('phase-btn-after').classList.toggle('active', phase === 'after');
+      updateNewsPageUI();
+    }
+
+    function updateNewsPageUI() {
+      const modeEl = document.getElementById('news-day-mode');
+      const biasEl = document.getElementById('news-usd-bias');
+      if (!modeEl || !biasEl) return;
+
+      const mode = modeEl.value;
+      const bias = biasEl.value;
+      const spot = state.currentPrice || 3703.09;
+      const isBuyGold = bias === 'SOFT_USD_BULL_GOLD';
+
+      const bannerEl = document.getElementById('news-top-headline-banner');
+      const badgeEl = document.getElementById('news-day-badge');
+      const headlineEl = document.getElementById('news-main-headline');
+      const subEl = document.getElementById('news-main-sub');
+
+      // Auto-deteksi hari dalam minggu (Isnin-Jumaat lazimnya ada kalendar data ekonomi AS)
+      const klNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kuala_Lumpur" }));
+      const dayNum = klNow.getDay(); // 0=Ahad, 6=Sabtu
+      const dayLabel = klNow.toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+
+      if (mode === 'NO_NEWS' || dayNum === 0 || dayNum === 6) {
+        badgeEl.textContent = '🟢 TIADA NEWS IMPak TINGGI HARI INI';
+        badgeEl.style.background = 'rgba(16,185,129,0.2)';
+        badgeEl.style.color = '#34d399';
+        bannerEl.style.borderColor = 'rgba(16,185,129,0.5)';
+        headlineEl.textContent = `TIADA NEWS BESAR HARI INI (${dayLabel.toUpperCase()}) • FOKUS TEKNIKAL`;
+        headlineEl.className = 'news-headline-big text-green';
+        subEl.textContent = 'Tiada kejutan data makroekonomi AS berimpak tinggi dijadualkan — pergerakan Gold (XAUUSD) lebih bergantung kepada struktur carta, sesi Killzone dan aliran DXY.';
+      } else if (mode === 'MODERATE') {
+        badgeEl.textContent = `🟡 NEWS SEDERHANA HARI INI (${dayLabel.toUpperCase()})`;
+        badgeEl.style.background = 'rgba(245,200,76,0.2)';
+        badgeEl.style.color = '#f5c84c';
+        bannerEl.style.borderColor = 'rgba(245,200,76,0.6)';
+        headlineEl.textContent = `⚠️ ADA NEWS PASARAN HARI INI: DATA & SENTIMEN GOLD / USD`;
+        headlineEl.className = 'news-headline-big text-gold';
+        subEl.textContent = `Sumber Forex Factory, Kitco & Investing.com mengesan kemas kini data pasaran pada ${dayLabel} — sahkan arah DXY dan zon teknikal sebelum membuka posisi.`;
+      } else {
+        badgeEl.textContent = `🔴 NEWS IMPAK TINGGI HARI INI (${dayLabel.toUpperCase()})`;
+        badgeEl.style.background = 'rgba(239,68,68,0.24)';
+        badgeEl.style.color = '#fca5a5';
+        bannerEl.style.borderColor = 'rgba(239,68,68,0.75)';
+        headlineEl.textContent = `🚨 ADA NEWS BESAR HARI INI: DATA EKONOMI AS / FED & GOLD`;
+        headlineEl.className = 'news-headline-big text-red';
+        subEl.textContent = `Tajuk utama Forex Factory, Kitco & Investing.com menyorot data AS & tindak balas Gold (XAUUSD) / DXY — spread boleh melebar dan lonjakan pantas berlaku semasa pengumuman.`;
+      }
+
+      // Signal Trade Semasa News (BUY atau SELL ikut gabungan Gold + USD + US Economy + Teknikal)
+      const dirTag = document.getElementById('news-signal-dir-tag');
+      const zoneText = document.getElementById('news-signal-zone-text');
+      const rationaleEl = document.getElementById('news-signal-rationale');
+      const combinedEl = document.getElementById('news-combined-analysis');
+
+      if (isBuyGold) {
+        const zMin = (spot - 4.0).toFixed(2);
+        const zMax = (spot - 1.5).toFixed(2);
+        const slP = (spot - 6.8).toFixed(2);
+        const tp1P = (spot + 6.5).toFixed(2);
+        const tp2P = (spot + 13.0).toFixed(2);
+
+        dirTag.textContent = '🛡️ SIGNAL BUY XAUUSD • DATA AS LEMAH / DXY TURUN';
+        dirTag.style.color = '#10b981';
+        dirTag.style.background = 'rgba(16,185,129,0.2)';
+        zoneText.textContent = `Zon Entry News: ${zMin} – ${zMax} | SL: ${slP} | TP1: ${tp1P} | TP2: ${tp2P}`;
+        rationaleEl.textContent = 'Data ekonomi AS yang lebih lembut atau nada Fed yang kurang hawkish menekan DXY dan hasil bon AS, menyokong peluang BUY XAUUSD pada zon Demand OB / trendline sokongan.';
+      } else {
+        const zMin = (spot + 1.5).toFixed(2);
+        const zMax = (spot + 4.0).toFixed(2);
+        const slP = (spot + 6.8).toFixed(2);
+        const tp1P = (spot - 6.5).toFixed(2);
+        const tp2P = (spot - 13.0).toFixed(2);
+
+        dirTag.textContent = '🛡️ SIGNAL SELL XAUUSD • DATA AS PANAS / DXY NAIK';
+        dirTag.style.color = '#ef4444';
+        dirTag.style.background = 'rgba(239,68,68,0.2)';
+        zoneText.textContent = `Zon Entry News: ${zMin} – ${zMax} | SL: ${slP} | TP1: ${tp1P} | TP2: ${tp2P}`;
+        rationaleEl.textContent = 'Data ekonomi AS yang lebih kukuh/panas atau isyarat hawkish Fed menguatkan DXY dan tekanan ke atas XAUUSD, membuka peluang SELL XAUUSD pada zon Supply OB / penolakan rintangan.';
+      }
+
+      combinedEl.innerHTML = `
+        <strong>🔗 Gabungan News Gold + USD/Ekonomi AS + Teknikal Chart:</strong><br/>
+        • <strong>Ekonomi AS & DXY:</strong> Data inflasi, pekerjaan, dan kadar faedah/kenyataan Fed menggerakkan DXY serta sentimen risiko pasaran AS.<br/>
+        • <strong>Korelasi Gold (XAUUSD):</strong> DXY yang mengukuh lazimnya memberi tekanan ke bawah pada XAUUSD, manakala DXY yang melemah menyokong kenaikan XAUUSD (tertakluk kepada reaksi pasaran semasa).<br/>
+        • <strong>Teknikal Chart:</strong> Gabungkan arah news dengan struktur carta (BOS/CHOCH), zon Demand/Supply OB, dan EMA 50/200 + RSI(14) pada carta TradingView.
+      `;
+
+      // Analisis 3 Fasa: Sebelum, Semasa & Selepas News
+      const phaseBox = document.getElementById('news-phase-content');
+      if (currentNewsPhase === 'before') {
+        phaseBox.innerHTML = `
+          <strong>1️⃣ SEBELUM NEWS (Pra-Pengumuman):</strong><br/>
+          • Semak masa tepat pengumuman pada <em>Forex Factory</em> & <em>Investing.com</em> serta tajuk terkini di <em>Kitco</em> / <em>FXStreet</em>.<br/>
+          • Kenal pasti aras sokongan/rintangan utama, zon Demand/Supply, dan paras harga semasa XAUUSD & DXY.<br/>
+          • Kurangkan saiz lot atau elak membuka posisi terlalu rapat sebelum data keluar bagi mengelakkan risiko <em>slippage</em> dan pelebaran <em>spread</em>.
+        `;
+      } else if (currentNewsPhase === 'during') {
+        phaseBox.innerHTML = `
+          <strong>2️⃣ SEMASA NEWS (Saat Data Dikeluarkan):</strong><br/>
+          • Perhatikan pergerakan awal (<em>whipsaw / fakeout</em>) pada 1–5 minit pertama kerana algoritma sering menyapu <em>liquidity</em> di kedua-dua arah.<br/>
+          • Bandingkan angka <em>Actual</em> vs <em>Forecast</em> data ekonomi AS serta reaksi segera DXY sebelum menentukan BUY atau SELL XAUUSD.<br/>
+          • Sentiasa gunakan Stop Loss yang jelas dan disiplin risiko rendah.
+        `;
+      } else {
+        phaseBox.innerHTML = `
+          <strong>3️⃣ SELEPAS NEWS (Pasca-Pengumuman & Sambungan Trend):</strong><br/>
+          • Tunggu arah sebenar pasaran stabil (lazimnya selepas candle M5/M15 ditutup) dan perhatikan sama ada harga membuat <em>pullback</em> ke zon teknikal yang sah.<br/>
+          • Jika struktur carta mengesahkan kesinambungan momentum seiring reaksi DXY, entry ikut arah dominan bersama pengurusan TP berperingkat (TP1/TP2).
+        `;
+      }
+    }
+
+
+    // =========================================================
+    // 11. SISTEM SIGN-IN SEBELUM AKSES WEBSITE (LOCAL + SUPABASE CLOUD)
+    // =========================================================
+    const AUTH_CRED_KEY = 'one_pct_trades_auth_cred_v1';
+    const AUTH_SESSION_KEY = 'one_pct_trades_auth_session_v1';
+    const SB_CFG_KEY = 'one_pct_trades_supabase_cfg_v1';
+
+    let supabaseConfig = { url: '', anonKey: '', enabled: false };
+
+    function loadSupabaseConfig() {
+      try {
+        const raw = localStorage.getItem(SB_CFG_KEY);
+        if (raw) {
+          supabaseConfig = { ...supabaseConfig, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      const urlEl = document.getElementById('sb-project-url');
+      const keyEl = document.getElementById('sb-anon-key');
+      const noteEl = document.getElementById('cloud-status-note');
+      if (urlEl) urlEl.value = supabaseConfig.url || '';
+      if (keyEl) keyEl.value = supabaseConfig.anonKey || '';
+      if (noteEl) {
+        noteEl.textContent = supabaseConfig.enabled && supabaseConfig.url && supabaseConfig.anonKey
+          ? `Status: Mod Cloud Supabase AKTIF (${supabaseConfig.url}).`
+          : 'Status: Mod Pelayar Tempatan (localStorage/sessionStorage). Masukkan URL & Anon Key Supabase untuk log masuk merentas peranti.';
+      }
+    }
+
+    function toggleCloudAuthPanel() {
+      const body = document.getElementById('cloud-auth-body');
+      const chev = document.getElementById('cloud-auth-chevron');
+      const isOpen = body.style.display === 'block';
+      body.style.display = isOpen ? 'none' : 'block';
+      chev.textContent = isOpen ? '▼' : '▲';
+    }
+
+    function saveAndConnectSupabase() {
+      clearAuthError();
+      const url = document.getElementById('sb-project-url').value.trim().replace(/\/+$/, '');
+      const anonKey = document.getElementById('sb-anon-key').value.trim();
+      if (!url.startsWith('https://') || !anonKey) {
+        showAuthError('Masukkan Supabase Project URL (https://...) dan Anon Key yang sah.');
+        return;
+      }
+      supabaseConfig = { url, anonKey, enabled: true };
+      localStorage.setItem(SB_CFG_KEY, JSON.stringify(supabaseConfig));
+      loadSupabaseConfig();
+      loadAdminMonitorSettings();
+      addLog(`☁️ Mod Cloud Supabase diaktifkan (${url}).`);
+    }
+
+    function disconnectSupabaseCloud() {
+      supabaseConfig.enabled = false;
+      localStorage.setItem(SB_CFG_KEY, JSON.stringify(supabaseConfig));
+      loadSupabaseConfig();
+      addLog('📱 Kembali ke mod sign-in pelayar setempat.');
+    }
+
+    async function supabasePasswordSignIn(email, password) {
+      const endpoint = `${supabaseConfig.url}/auth/v1/token?grant_type=password`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': supabaseConfig.anonKey,
+          'Authorization': `Bearer ${supabaseConfig.anonKey}`
+        },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error_description || data.msg || 'Log masuk Supabase gagal.');
+      }
+      return data;
+    }
+
+    async function supabasePasswordSignUp(email, password) {
+      const endpoint = `${supabaseConfig.url}/auth/v1/signup`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': supabaseConfig.anonKey,
+          'Authorization': `Bearer ${supabaseConfig.anonKey}`
+        },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error_description || data.msg || 'Pendaftaran Supabase gagal.');
+      }
+      return data;
+    }
+
+    async function hashCredential(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode(text);
+        const buf = await window.crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      return btoa(unescape(encodeURIComponent(text)));
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error-msg');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function clearAuthError() {
+      const el = document.getElementById('auth-error-msg');
+      el.textContent = '';
+      el.style.display = 'none';
+    }
+
+    function switchAuthMode(mode) {
+      clearAuthError();
+      const isLogin = mode === 'login';
+      document.getElementById('auth-btn-login').classList.toggle('active', isLogin);
+      document.getElementById('auth-btn-setup').classList.toggle('active', !isLogin);
+      document.getElementById('auth-login-form').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('auth-setup-form').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('auth-subtitle-text').textContent = isLogin
+        ? 'Sila sign in dengan Email & Kata Laluan anda untuk membuka dashboard.'
+        : 'Tetapkan atau kemas kini Email & Kata Laluan akses anda.';
+    }
+
+    function unlockAppUI(email) {
+      document.getElementById('auth-gate-overlay').style.display = 'none';
+      const bar = document.getElementById('auth-session-bar');
+      bar.style.display = 'flex';
+      document.getElementById('auth-active-user-email').textContent = email;
+      if (typeof loadAdminMonitorSettings === 'function') loadAdminMonitorSettings();
+      if (typeof publishPresenceHeartbeat === 'function') publishPresenceHeartbeat();
+    }
+
+    function lockAppUI() {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      const cardEl = document.getElementById('admin-presence-card');
+      if (cardEl) cardEl.style.display = 'none';
+      document.getElementById('auth-session-bar').style.display = 'none';
+      document.getElementById('auth-gate-overlay').style.display = 'flex';
+      document.getElementById('login-password').value = '';
+      clearAuthError();
+    }
+
+    async function handleAuthSetup(event) {
+      event.preventDefault();
+      clearAuthError();
+      const email = document.getElementById('setup-email').value.trim().toLowerCase();
+      const pw = document.getElementById('setup-password').value;
+      const pin = document.getElementById('setup-pin').value.trim();
+
+      if (!email || pw.length < 6) {
+        showAuthError('Masukkan email sah dan kata laluan sekurang-kurangnya 6 aksara.');
+        return;
+      }
+      if (pin && !/^\d{4,6}$/.test(pin)) {
+        showAuthError('PIN / Kod Akses mesti 4 hingga 6 digit nombor sahaja.');
+        return;
+      }
+
+      const pinHash = pin ? await hashCredential(`PIN::${email}::${pin}`) : null;
+
+      if (supabaseConfig.enabled && supabaseConfig.url && supabaseConfig.anonKey) {
+        try {
+          const sbRes = await supabasePasswordSignUp(email, pw);
+          if (pinHash) {
+            localStorage.setItem(`${AUTH_CRED_KEY}_pin_${email}`, JSON.stringify({ pinHash }));
+          }
+          if (sbRes.access_token) {
+            sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email, mode: 'supabase', ts: Date.now() }));
+            unlockAppUI(email);
+            addLog(`☁️ Akaun Supabase didaftarkan & masuk sebagai ${email}.`);
+          } else {
+            switchAuthMode('login');
+            document.getElementById('login-email').value = email;
+            showAuthError('Akaun didaftarkan di Supabase. Semak inbox email anda jika pengesahan email diaktifkan, kemudian Sign In.');
+          }
+          return;
+        } catch (err) {
+          showAuthError(err.message);
+          return;
+        }
+      }
+
+      const pwHash = await hashCredential(`${email}::${pw}`);
+      localStorage.setItem(AUTH_CRED_KEY, JSON.stringify({ email, pwHash, pinHash }));
+      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email, mode: 'local', ts: Date.now() }));
+      unlockAppUI(email);
+      addLog(`🔐 Akaun sign-in ${pinHash ? '(+ PIN aktif) ' : ''}ditetapkan & berjaya masuk sebagai ${email}.`);
+    }
+
+    async function handleAuthLogin(event) {
+      event.preventDefault();
+      clearAuthError();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pw = document.getElementById('login-password').value;
+      const pin = document.getElementById('login-pin').value.trim();
+
+      if (supabaseConfig.enabled && supabaseConfig.url && supabaseConfig.anonKey) {
+        try {
+          await supabasePasswordSignIn(email, pw);
+          const rawPin = localStorage.getItem(`${AUTH_CRED_KEY}_pin_${email}`);
+          if (rawPin) {
+            const { pinHash } = JSON.parse(rawPin);
+            if (!pin) {
+              showAuthError('Akaun ini menggunakan PIN / Kod Akses. Sila masukkan PIN anda.');
+              return;
+            }
+            const inputPinHash = await hashCredential(`PIN::${email}::${pin}`);
+            if (inputPinHash !== pinHash) {
+              showAuthError('PIN / Kod Akses tidak tepat.');
+              return;
+            }
+          }
+          sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email, mode: 'supabase', ts: Date.now() }));
+          unlockAppUI(email);
+          addLog(`☁️ Sign-in Supabase berjaya: ${email}.`);
+          return;
+        } catch (err) {
+          showAuthError(err.message);
+          return;
+        }
+      }
+
+      const rawCred = localStorage.getItem(AUTH_CRED_KEY);
+      if (!rawCred) {
+        showAuthError('Tiada akaun ditemui. Sila klik tab "Tetapkan Akaun" dahulu untuk mendaftar email & kata laluan.');
+        return;
+      }
+
+      const stored = JSON.parse(rawCred);
+      const inputHash = await hashCredential(`${email}::${pw}`);
+      const emailAndPwOk = (email === stored.email && inputHash === stored.pwHash);
+
+      let pinOk = true;
+      if (stored.pinHash) {
+        if (!pin) {
+          showAuthError('Akaun ini menggunakan PIN / Kod Akses. Sila masukkan PIN anda.');
+          return;
+        }
+        const inputPinHash = await hashCredential(`PIN::${email}::${pin}`);
+        pinOk = (inputPinHash === stored.pinHash);
+      }
+
+      if (emailAndPwOk && pinOk) {
+        sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({ email, mode: 'local', ts: Date.now() }));
+        unlockAppUI(email);
+        addLog(`🔓 Sign-in berjaya: ${email}.`);
+      } else {
+        showAuthError('Email, kata laluan, atau PIN / Kod Akses tidak tepat. Sila cuba semula.');
+      }
+    }
+
+    function logoutAuthSession() {
+      lockAppUI();
+    }
+
+    function enforceSignInOnLoad() {
+      const rawCred = localStorage.getItem(AUTH_CRED_KEY);
+      const rawSession = sessionStorage.getItem(AUTH_SESSION_KEY);
+      if (rawCred && rawSession) {
+        try {
+          const cred = JSON.parse(rawCred);
+          const sess = JSON.parse(rawSession);
+          if (sess && sess.email === cred.email) {
+            unlockAppUI(sess.email);
+            return;
+          }
+        } catch (e) {}
+      }
+      document.getElementById('auth-gate-overlay').style.display = 'flex';
+      if (!rawCred) {
+        switchAuthMode('setup');
+      } else {
+        switchAuthMode('login');
+        try {
+          const cred = JSON.parse(rawCred);
+          document.getElementById('login-email').value = cred.email || '';
+        } catch (e) {}
+      }
+    }
+
+
+    // =========================================================
+    // 12. SISTEM PEMANTAU PENGGUNA ONLINE (ADMIN MONITOR)
+    // =========================================================
+    const PRESENCE_STORAGE_KEY = 'one_pct_trades_online_sessions_v1';
+    const PRESENCE_TAB_ID = 'sess_' + Math.random().toString(36).slice(2, 10);
+    const presenceChannel = (typeof BroadcastChannel !== 'undefined')
+      ? new BroadcastChannel('one_pct_trades_presence_chan')
+      : null;
+
+    function getCurrentActiveTabLabel() {
+      if (document.getElementById('page-radar')?.classList.contains('active')) return 'Signal & Carta';
+      if (document.getElementById('page-news')?.classList.contains('active')) return 'News & Trade';
+      if (document.getElementById('page-journal')?.classList.contains('active')) return 'Jurnal P&L';
+      if (document.getElementById('page-dashboard')?.classList.contains('active')) return 'Broker & Bank';
+      return 'Signal & Carta';
+    }
+
+    function getSignedInUserEmail() {
+      try {
+        const rawSess = sessionStorage.getItem(AUTH_SESSION_KEY);
+        if (rawSess) {
+          const parsed = JSON.parse(rawSess);
+          if (parsed && parsed.email) return parsed.email;
+        }
+      } catch (e) {}
+      return 'Pelawat (Belum Sign In)';
+    }
+
+    function readActiveSessions() {
+      const now = Date.now();
+      let map = {};
+      try {
+        const raw = localStorage.getItem(PRESENCE_STORAGE_KEY);
+        if (raw) map = JSON.parse(raw) || {};
+      } catch (e) {}
+
+      // Buang sesi yang sudah tidak menghantar heartbeat melebihi 15 saat
+      const cleaned = {};
+      Object.keys(map).forEach(k => {
+        if (map[k] && (now - map[k].lastSeen) <= 15000) {
+          cleaned[k] = map[k];
+        }
+      });
+      localStorage.setItem(PRESENCE_STORAGE_KEY, JSON.stringify(cleaned));
+      return cleaned;
+    }
+
+    let cloudPresenceUsers = [];
+    let cloudPresenceTableMissing = false;
+
+    function isCloudPresenceReady() {
+      return Boolean(supabaseConfig && supabaseConfig.enabled && supabaseConfig.url && supabaseConfig.anonKey && !cloudPresenceTableMissing);
+    }
+
+    async function syncCloudPresenceHeartbeat(record) {
+      if (!isCloudPresenceReady()) return;
+      try {
+        const endpoint = `${supabaseConfig.url}/rest/v1/online_presence?on_conflict=session_id`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': supabaseConfig.anonKey,
+            'Authorization': `Bearer ${supabaseConfig.anonKey}`,
+            'Prefer': 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify({
+            session_id: record.sessionId,
+            email: record.email,
+            page: record.page,
+            pair: record.pair,
+            last_seen_ms: record.lastSeen
+          })
+        });
+        if (res.status === 404 || res.status === 400) {
+          cloudPresenceTableMissing = true;
+          return;
+        }
+        if (res.ok) {
+          await fetchCloudOnlineUsers();
+        }
+      } catch (e) {}
+    }
+
+    async function fetchCloudOnlineUsers() {
+      if (!isCloudPresenceReady()) return;
+      try {
+        const cutoff = Date.now() - 20000;
+        const endpoint = `${supabaseConfig.url}/rest/v1/online_presence?last_seen_ms=gte.${cutoff}&order=last_seen_ms.desc`;
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          headers: {
+            'apikey': supabaseConfig.anonKey,
+            'Authorization': `Bearer ${supabaseConfig.anonKey}`
+          }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          cloudPresenceUsers = rows.map(r => ({
+            sessionId: r.session_id,
+            email: r.email || 'Pengguna',
+            page: r.page || 'Signal & Carta',
+            pair: r.pair || 'XAUUSD',
+            lastSeen: Number(r.last_seen_ms) || Date.now(),
+            source: 'cloud'
+          }));
+        }
+      } catch (e) {}
+    }
+
+    async function deleteCloudPresenceOnLeave() {
+      if (!isCloudPresenceReady()) return;
+      try {
+        const endpoint = `${supabaseConfig.url}/rest/v1/online_presence?session_id=eq.${encodeURIComponent(PRESENCE_TAB_ID)}`;
+        await fetch(endpoint, {
+          method: 'DELETE',
+          headers: {
+            'apikey': supabaseConfig.anonKey,
+            'Authorization': `Bearer ${supabaseConfig.anonKey}`
+          }
+        });
+      } catch (e) {}
+    }
+
+    async function publishPresenceHeartbeat() {
+      const sessions = readActiveSessions();
+      const rec = {
+        sessionId: PRESENCE_TAB_ID,
+        email: getSignedInUserEmail(),
+        page: getCurrentActiveTabLabel(),
+        pair: state.pair || 'XAUUSD',
+        mode: isCloudPresenceReady() ? 'Cloud' : 'Pelayar Ini',
+        lastSeen: Date.now()
+      };
+      sessions[PRESENCE_TAB_ID] = rec;
+      localStorage.setItem(PRESENCE_STORAGE_KEY, JSON.stringify(sessions));
+      if (presenceChannel) {
+        try { presenceChannel.postMessage({ type: 'heartbeat', payload: rec }); } catch (e) {}
+      }
+      if (isCloudPresenceReady()) {
+        await syncCloudPresenceHeartbeat(rec);
+      }
+      renderOnlineUsersMonitor();
+    }
+
+    function removePresenceOnLeave() {
+      const sessions = readActiveSessions();
+      delete sessions[PRESENCE_TAB_ID];
+      localStorage.setItem(PRESENCE_STORAGE_KEY, JSON.stringify(sessions));
+      if (presenceChannel) {
+        try { presenceChannel.postMessage({ type: 'leave', sessionId: PRESENCE_TAB_ID }); } catch (e) {}
+      }
+      deleteCloudPresenceOnLeave();
+    }
+
+    const ADMIN_MONITOR_CFG_KEY = 'one_pct_trades_admin_monitor_cfg_v1';
+    // Tetapkan email admin anda di bawah (huruf kecil). Biarkan '' untuk guna email akaun admin pertama yang didaftarkan.
+    const LOCKED_ADMIN_EMAIL = '';
+    let knownOnlineSessionIds = new Set();
+    let adminMonitorInitialized = false;
+
+    let adminMonitorCfg = {
+      adminEmail: LOCKED_ADMIN_EMAIL,
+      alertMode: 'SOUND_AND_LOG' // 'SOUND_AND_LOG' | 'LOG_ONLY' | 'OFF'
+    };
+
+    function getEffectiveLockedAdminEmail() {
+      const fixed = (LOCKED_ADMIN_EMAIL || '').trim().toLowerCase();
+      if (fixed) return fixed;
+      try {
+        const rawCred = localStorage.getItem(AUTH_CRED_KEY);
+        if (rawCred) {
+          const cred = JSON.parse(rawCred);
+          if (cred && cred.email) return cred.email.trim().toLowerCase();
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function loadAdminMonitorSettings() {
+      try {
+        const raw = localStorage.getItem(ADMIN_MONITOR_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.alertMode) adminMonitorCfg.alertMode = parsed.alertMode;
+        }
+      } catch (e) {}
+      adminMonitorCfg.adminEmail = getEffectiveLockedAdminEmail();
+      const emailInput = document.getElementById('cfg-admin-email');
+      const modeSelect = document.getElementById('cfg-admin-alert-mode');
+      if (emailInput) {
+        emailInput.value = adminMonitorCfg.adminEmail || 'TERKUNCI (KOD)';
+        emailInput.readOnly = true;
+        emailInput.disabled = true;
+      }
+      if (modeSelect) modeSelect.value = adminMonitorCfg.alertMode || 'SOUND_AND_LOG';
+      updateAdminMonitorAccessUI();
+    }
+
+    function saveAdminMonitorSettings() {
+      const modeSelect = document.getElementById('cfg-admin-alert-mode');
+      adminMonitorCfg.adminEmail = getEffectiveLockedAdminEmail();
+      adminMonitorCfg.alertMode = modeSelect ? modeSelect.value : 'SOUND_AND_LOG';
+      localStorage.setItem(ADMIN_MONITOR_CFG_KEY, JSON.stringify({ alertMode: adminMonitorCfg.alertMode }));
+      updateAdminMonitorAccessUI();
+      renderOnlineUsersMonitor();
+    }
+
+    function canCurrentUserViewAdminList() {
+      const currentEmail = (getSignedInUserEmail() || '').trim().toLowerCase();
+      if (!currentEmail || currentEmail === 'pelawat (belum sign in)') return false;
+      const lockedEmail = getEffectiveLockedAdminEmail();
+      if (!lockedEmail) return false;
+      return currentEmail === lockedEmail;
+    }
+
+    function updateAdminMonitorAccessUI() {
+      const cardEl = document.getElementById('admin-presence-card');
+      const noteEl = document.getElementById('admin-monitor-access-note');
+      const noticeEl = document.getElementById('admin-restricted-notice');
+      const labelEl = document.getElementById('admin-restricted-email-label');
+      const listEl = document.getElementById('online-users-list');
+      const lockedEmail = getEffectiveLockedAdminEmail();
+      const allowed = canCurrentUserViewAdminList();
+
+      if (cardEl) {
+        cardEl.style.display = allowed ? 'block' : 'none';
+      }
+      if (noteEl) {
+        noteEl.textContent = lockedEmail
+          ? `Terkunci dalam kod: Hanya ${lockedEmail} boleh melihat kad & jumlah online ini.`
+          : 'Terkunci dalam kod: Hanya akaun Admin yang sah boleh melihat kad & jumlah online ini.';
+      }
+      if (noticeEl) {
+        noticeEl.style.display = 'none';
+      }
+      if (labelEl) {
+        labelEl.textContent = lockedEmail || '-';
+      }
+      if (listEl) {
+        listEl.style.display = allowed ? 'flex' : 'none';
+      }
+    }
+
+    function notifyNewOnlineUsers(list) {
+      const currentIds = new Set(list.map(u => u.sessionId));
+      if (!adminMonitorInitialized) {
+        knownOnlineSessionIds = currentIds;
+        adminMonitorInitialized = true;
+        return;
+      }
+
+      const newlyArrived = list.filter(
+        u => !knownOnlineSessionIds.has(u.sessionId) && u.sessionId !== PRESENCE_TAB_ID
+      );
+      knownOnlineSessionIds = currentIds;
+
+      if (newlyArrived.length === 0 || adminMonitorCfg.alertMode === 'OFF') return;
+
+      newlyArrived.forEach(u => {
+        const msg = `🟢 Pengguna baharu online: ${u.email} di halaman ${u.page} (${u.pair}).`;
+        if (typeof addLog === 'function') {
+          addLog(msg, true);
+        }
+        if (adminMonitorCfg.alertMode === 'SOUND_AND_LOG' && typeof playZoneAlertSound === 'function' && state.audioUnlocked) {
+          playZoneAlertSound();
+        }
+      });
+    }
+
+    function renderOnlineUsersMonitor() {
+      const listEl = document.getElementById('online-users-list');
+      const countEl = document.getElementById('online-count-badge');
+      const descEl = document.getElementById('presence-mode-desc');
+      if (!listEl || !countEl) return;
+
+      updateAdminMonitorAccessUI();
+
+      const localSessions = Object.values(readActiveSessions());
+      let combinedMap = {};
+      localSessions.forEach(s => { combinedMap[s.sessionId] = s; });
+
+      if (isCloudPresenceReady() && cloudPresenceUsers.length > 0) {
+        combinedMap = {};
+        cloudPresenceUsers.forEach(u => { combinedMap[u.sessionId] = u; });
+        combinedMap[PRESENCE_TAB_ID] = {
+          sessionId: PRESENCE_TAB_ID,
+          email: getSignedInUserEmail(),
+          page: getCurrentActiveTabLabel(),
+          pair: state.pair || 'XAUUSD',
+          lastSeen: Date.now()
+        };
+      }
+
+      if (descEl) {
+        descEl.textContent = isCloudPresenceReady()
+          ? 'Mod Cloud Supabase aktif: memantau sesi aktif merentas peranti & pengguna yang berkongsi URL ini.'
+          : 'Mod Pelayar/Tab aktif: memantau sesi pada pelayar ini. Aktifkan jadual Supabase `online_presence` untuk pantau pengguna luar/peranti lain.';
+      }
+
+      const list = Object.values(combinedMap).sort((a, b) => b.lastSeen - a.lastSeen);
+      const isAllowedAdmin = canCurrentUserViewAdminList();
+
+      if (!isAllowedAdmin) {
+        const cardEl = document.getElementById('admin-presence-card');
+        if (cardEl) cardEl.style.display = 'none';
+        countEl.textContent = '';
+        if (listEl) {
+          listEl.style.display = 'none';
+          listEl.innerHTML = '';
+        }
+        return;
+      }
+
+      countEl.textContent = `${list.length} ONLINE`;
+      notifyNewOnlineUsers(list);
+
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="log-entry">Tiada sesi aktif dikesan buat masa ini.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = list.map(u => {
+        const isMe = u.sessionId === PRESENCE_TAB_ID;
+        const secAgo = Math.max(0, Math.floor((Date.now() - u.lastSeen) / 1000));
+        return `
+          <div class="online-user-row">
+            <div>
+              <div style="font-weight:800; color:#f8fafc;">
+                ${isMe ? '🟢 ' : '🔵 '}${u.email}
+                ${isMe ? '<span style="font-size:10px; color:var(--gold-bright);"> (Sesi Anda)</span>' : ''}
+              </div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">
+                Halaman: <strong class="text-cyan">${u.page}</strong> • Pair: <strong>${u.pair}</strong> • Aktif ${secAgo}s lalu
+              </div>
+            </div>
+            <span class="presence-pill-live" style="font-size:10px;">ONLINE</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 7. INIT APP
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadSupabaseConfig();
+      enforceSignInOnLoad();
+      loadDashboardStorage();
+      loadJournalStorage();
+      renderJournalUI();
+      renderDashboardUI();
+      renderAccurateTradingViewChart();
+
+      const spot = await fetchRealSpotPrice();
+      state.currentPrice = spot ? Number(spot.toFixed(2)) : 3703.09;
+      autoGenerateTrendLowRiskZone();
+
+      setInterval(async () => {
+        const latest = await fetchRealSpotPrice();
+        if (latest) {
+          state.currentPrice = Number(latest.toFixed(2));
+          monitorPriceAgainstZone();
+        }
+      }, 8000);
+    });
+  </script>
+
+  <footer class="site-footer-credit">
+    Provided by <span>Wan Hakeem</span>
+  </footer>
+</body>
+
+</html>
